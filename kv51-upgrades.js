@@ -189,7 +189,67 @@
     var x = recognizer; recognizer = null;
     if (x) { x.onend = null; x.onerror = null; x.onresult = null; try { x.abort(); } catch (_) {} }
   }
+  // Barge-in: microphone stays open while audio plays. Short, sustained speech
+  // interrupts playback; recognition then captures the user's new instruction.
+  var interruptStream = null, interruptAnalyser = null, interruptSource = null;
+  var interruptFrame = 0, interruptSamples = null, interruptHits = 0;
+  var interruptEnabled = false, interruptStartAt = 0;
+  function stopInterruptMonitor() {
+    interruptEnabled = false;
+    if (interruptFrame) cancelAnimationFrame(interruptFrame);
+    interruptFrame = 0; interruptHits = 0;
+    if (interruptSource) { try { interruptSource.disconnect(); } catch (_) {} interruptSource = null; }
+    if (interruptStream) { interruptStream.getTracks().forEach(function (track) { track.stop(); }); interruptStream = null; }
+    interruptAnalyser = null;
+  }
+  async function startInterruptMonitor() {
+    if (!voiceOpen || voiceMuted || !Recognition || !navigator.mediaDevices?.getUserMedia) return;
+    stopInterruptMonitor();
+    var session = voiceSession;
+    try {
+      var stream = await navigator.mediaDevices.getUserMedia({ audio: {
+        echoCancellation: true, noiseSuppression: true, autoGainControl: true
+      }});
+      if (!voiceOpen || voiceMuted || session !== voiceSession) {
+        stream.getTracks().forEach(function (track) { track.stop(); }); return;
+      }
+      if (!voiceContext) unlockVoiceAudio();
+      if (!voiceContext) { stream.getTracks().forEach(function (track) { track.stop(); }); return; }
+      interruptStream = stream;
+      interruptSource = voiceContext.createMediaStreamSource(stream);
+      interruptAnalyser = voiceContext.createAnalyser();
+      interruptAnalyser.fftSize = 1024;
+      interruptSource.connect(interruptAnalyser); // Never route microphone to speakers.
+      interruptSamples = new Float32Array(interruptAnalyser.fftSize);
+      interruptEnabled = true;
+      interruptStartAt = performance.now();
+      var noiseFloor = 0.012;
+      function sample() {
+        if (!interruptEnabled || !voiceOpen || voiceMuted || session !== voiceSession) return;
+        interruptAnalyser.getFloatTimeDomainData(interruptSamples);
+        var power = 0;
+        for (var i = 0; i < interruptSamples.length; i++) power += interruptSamples[i] * interruptSamples[i];
+        var rms = Math.sqrt(power / interruptSamples.length);
+        if (!speaking) { interruptHits = 0; interruptFrame = requestAnimationFrame(sample); return; }
+        // Echo cancellation is device-dependent; require a sustained voice-like rise.
+        var threshold = Math.max(0.065, noiseFloor * 4);
+        if (rms > threshold) interruptHits++; else { interruptHits = Math.max(0, interruptHits - 2); noiseFloor = Math.min(0.04, noiseFloor * 0.98 + rms * 0.02); }
+        if (performance.now() - interruptStartAt > 500 && interruptHits >= 9) {
+          stopVoiceAudio();
+          voiceState("Seni dinliyorum…");
+          listenVoice();
+          return;
+        }
+        interruptFrame = requestAnimationFrame(sample);
+      }
+      interruptFrame = requestAnimationFrame(sample);
+    } catch (_) {
+      // Permission denial or unsupported capture must never break text or playback.
+      stopInterruptMonitor();
+    }
+  }
   function stopVoiceAudio() {
+    stopInterruptMonitor();
     voicePlaySeq++;
     if (voiceFetch) { voiceFetch.abort(); voiceFetch = null; }
     if (voiceBufferSource) {
