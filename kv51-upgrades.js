@@ -402,7 +402,8 @@
   }
   function initGames() {
     var oldGrid = $("gameCards"), holder = $("kv47Games"), extraGrid = $("kv47GameGrid");
-    if (!oldGrid || !holder || !extraGrid || oldGrid.contains(holder)) return;
+    if (!oldGrid || !holder || !extraGrid) return;
+    if (oldGrid.contains(holder)) return;
     var top = holder.querySelector(".kv47-games-top");
     var selector = $("kv47GameGrade");
     if (selector) {
@@ -786,6 +787,24 @@
     initSitePolish();
     initComposer(); createVoiceModal(); updateComposerSound();
     initGames(); initChooseThenCheck(); initPeriodic(); initFooter();
+    // Legacy game collections may mount after this initializer: rehome them
+    // once, preserving their original click delegation and grade selector.
+    var gamesRoot = $("games");
+    if (gamesRoot) {
+      var gameRepairing = false;
+      new MutationObserver(function () {
+        if (gameRepairing) return;
+        var holder = $("kv47Games"), grid = $("gameCards");
+        if (!holder || !grid || grid.contains(holder)) return;
+        gameRepairing = true;
+        try { initGames(); } finally { gameRepairing = false; }
+      }).observe(gamesRoot, { childList: true, subtree: false });
+      if (!gamesRoot.dataset.kv59GamesRecovery) {
+        gamesRoot.dataset.kv59GamesRecovery = "1";
+        setTimeout(initGames, 250);
+        setTimeout(initGames, 1200);
+      }
+    }
     if (!document.querySelector("script[data-kv53-game-art]")) { var artScript=document.createElement("script"); artScript.src="kv53-game-art.js"; artScript.dataset.kv53GameArt="true"; document.body.appendChild(artScript); }
     if (!document.querySelector("script[data-kv54-grade-games]")) { var gradeScript=document.createElement("script"); gradeScript.src="kv54-grade-games.js"; gradeScript.dataset.kv54GradeGames="true"; document.body.appendChild(gradeScript); }
     if (!document.querySelector("script[data-kv55-onboarding]")) { var onboardingScript=document.createElement("script"); onboardingScript.src="kv55-onboarding.js"; onboardingScript.dataset.kv55Onboarding="true"; document.body.appendChild(onboardingScript); }
