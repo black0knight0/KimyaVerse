@@ -79,12 +79,18 @@
    const cover=card.querySelector(".kv51-cover");
    if(!cover||cover.querySelector(".kv53-art"))return;
    const id=card.dataset.kv47Game||card.dataset.kv51Class;
-   if(id&&data[id])addImage(cover,id);
+   const extraArt={
+     "kv54-balance":"balance","kv54-mol":"mol","kv54-separate":"lab",
+     "kv54-gas":"gas","kv54-rate":"energy","kv54-equilibrium":"equilibrium",
+     "kv54-organic":"organic","kv54-cell":"electro","kv54-polymer":"organic"
+   };
+   const artId=data[id]?id:extraArt[id];
+   if(artId)addImage(cover,artId);
   });
  }
  function addImage(cover,id) {
   const im=document.createElement("img");
-  im.className="kv53-art";im.alt="";im.loading="lazy";im.decoding="async";im.src=imageFor(id);
+  im.className="kv53-art";im.alt="";im.loading="eager";im.decoding="async";im.src=imageFor(id);
   cover.appendChild(im);
   cover.dataset.kv53Art=id;
  }
