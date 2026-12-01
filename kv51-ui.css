@@ -320,3 +320,30 @@
 #kv55TeacherLink[hidden],
 #gradeTabs button[hidden],
 #kv43LabControls button[hidden] { display: none !important; }
+
+/* KV62: one unified layout for all game collections, including late-mounted cards. */
+#games #gameCards {
+ display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:18px!important;
+ align-items:stretch!important;
+}
+#games #gameCards :is(#kv47Games,#kv47GameGrid,#kv51ClassGames,#kv54Games,.kv47-game-grid,.kv54-game-grid) {
+ display:contents!important;
+}
+#games #gameCards :is(.card,.kv47-game-card,.kv54-game-card) {
+ grid-column:auto!important;
+ grid-row:auto!important;
+ min-width:0!important;
+ max-width:none!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+}
+#games #gameCards :is(.card,.kv47-game-card,.kv54-game-card)[hidden],
+#games #gameCards .kv54-hidden { display:none!important; }
+@media(max-width:850px) {
+ #games #gameCards {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+}
+@media(max-width:340px) {
+ #games #gameCards {grid-template-columns:minmax(0,1fr)!important}
+}
