@@ -241,18 +241,25 @@
 #kv58AliasNotice{display:block;flex-basis:100%;width:100%;margin:7px 0 0;color:#d0ddff;font-size:13px;line-height:1.5}
 
 /* KV59: stable responsive game grid, including dynamically mounted collections */
-#games #gameCards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;align-items:stretch!important}
+#games #gameCards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:18px!important;align-items:stretch!important;width:100%;min-width:0}
 #games #gameCards > #kv47Games,
 #games #gameCards > #kv47Games > #kv47GameGrid,
 #games #gameCards > #kv51ClassGames,
 #games #gameCards > #kv54Games{display:contents!important}
 #games #gameCards > .card,
-#games #gameCards .kv47-game-card{min-width:0!important;width:100%!important;max-width:none!important;box-sizing:border-box}
-#games #gameCards .kv47-game-card{display:flex!important;flex-direction:column!important}
+#games #gameCards .kv47-game-card{min-width:0!important;width:100%!important;max-width:none!important;box-sizing:border-box;overflow:hidden}
+#games #gameCards .kv47-game-card:not(.kv54-hidden){display:flex!important;flex-direction:column!important}
 #games #gameCards .kv47-game-card > .kv51-cover{display:grid!important;min-height:160px;flex:none}
 #games #gameCards .kv47-game-card .kv53-art{display:block!important;width:100%;height:100%;object-fit:cover}
 @media(max-width:1050px){#games #gameCards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:520px){#games #gameCards{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:520px) {
+ #games #gameCards { gap:10px!important; }
+ #games #gameCards .kv47-game-card, #games #gameCards > .card { min-height:260px!important; }
+ #games #gameCards .kv47-game-card > .kv51-cover { height:108px!important; min-height:108px!important; }
+ #games #gameCards .kv47-game-card > strong { font-size:15px!important; overflow-wrap:anywhere; }
+ #games #gameCards .kv47-game-card > p { font-size:12px!important; }
+}
+@media(max-width:340px) { #games #gameCards { grid-template-columns:minmax(0,1fr)!important; } }
 
 .kv-test-nav { margin-block: 12px 18px; }
 .kv51-voice-modal { overflow: auto; overscroll-behavior: contain; }
@@ -272,7 +279,7 @@
   gap: 8px;
   width: min(100%, 520px);
 }
-.kv51-voice-form[hidden] { display: none; }
+.kv51-voice-form[hidden], .kv51-voice-modal .kv51-interrupt[hidden] { display: none; }
 .kv51-voice-form input { width: 100%; min-width: 0; }
 .kv51-voice-modal button:focus-visible { outline: 2px solid #9aceff; outline-offset: 3px; }
 @media (max-height: 650px) {
@@ -313,17 +320,3 @@
 #kv55TeacherLink[hidden],
 #gradeTabs button[hidden],
 #kv43LabControls button[hidden] { display: none !important; }
-
-/* KV60: keep game cards side-by-side on phones; preserve the existing cover art. */
-#games #gameCards { width:100%; min-width:0; grid-template-columns:repeat(3,minmax(0,1fr))!important; }
-#games #gameCards > #kv47Games, #games #gameCards > #kv47Games > #kv47GameGrid, #games #gameCards > #kv51ClassGames, #games #gameCards > #kv54Games { display:contents!important; }
-#games #gameCards .kv47-game-card, #games #gameCards > .card { min-width:0!important; overflow:hidden; }
-@media(max-width:1050px) { #games #gameCards { grid-template-columns:repeat(2,minmax(0,1fr))!important; } }
-@media(max-width:520px) {
- #games #gameCards { grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:10px!important; }
- #games #gameCards .kv47-game-card, #games #gameCards > .card { min-height:260px!important; }
- #games #gameCards .kv47-game-card > .kv51-cover { height:108px!important; min-height:108px!important; }
- #games #gameCards .kv47-game-card > strong { font-size:15px!important; overflow-wrap:anywhere; }
- #games #gameCards .kv47-game-card > p { font-size:12px!important; }
-}
-@media(max-width:340px) { #games #gameCards { grid-template-columns:minmax(0,1fr)!important; } }

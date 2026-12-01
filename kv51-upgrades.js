@@ -5,6 +5,7 @@
   var voiceOpen = false, voiceMuted = false, recognizer = null, dictateRecognizer = null, speaking = false, currentImage = null;
   var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   var commitClick = false, selectedAnswer = null, voiceRequestInProgress = false, voiceSession = 0, voiceFocus = null, voiceFetch = null, voiceAudioEl = null, voiceAudioUrl = null, voicePlaySeq = 0, voiceContext = null, voiceBufferSource = null;
+  var voiceListenTimer = 0, interruptedAnswer = "";
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -130,6 +131,7 @@
       '<p class="kv51-voice-answer" id="kv51VoiceAnswer" aria-live="polite" hidden></p>' +
       '<form class="kv51-voice-form" hidden><input aria-label="KimyaBot mesajın" placeholder="Sorunu yaz" required maxlength="1000"><button type="submit">Gönder</button></form></div>' +
       '<div class="kv51-voice-bottom"><button class="kv51-mute" type="button" aria-label="Mikrofonu kapat" aria-pressed="false">♩</button>' +
+      '<button class="kv51-interrupt" type="button" hidden>Araya gir</button>' +
       '<button class="kv51-close" type="button" aria-label="Sesli sohbetten çık">✕</button></div>';
     document.body.append(modal);
     var form = modal.querySelector("form");
@@ -142,6 +144,10 @@
       askVoice(message);
     };
     modal.querySelector(".kv51-close").onclick = closeVoice;
+    modal.querySelector(".kv51-interrupt").onclick = function () {
+      modal.querySelector(".kv51-close").focus();
+      interruptVoice();
+    };
     modal.querySelector(".kv51-mute").onclick = function () {
       if (!voiceOpen) return;
       voiceMuted = !voiceMuted;
@@ -149,6 +155,7 @@
       if (voiceMuted) {
         abortVoiceRecognition();
         stopVoiceAudio();
+        interruptedAnswer = "";
         voiceState("Mikrofon kapalı. Yazarak devam edebilirsin.");
         input.focus();
       } else if (!voiceRequestInProgress) {
@@ -186,70 +193,90 @@
   }
   function voiceState(t) { if ($("kv51VoiceState")) $("kv51VoiceState").textContent = t; }
   function abortVoiceRecognition() {
+    clearTimeout(voiceListenTimer);
     var x = recognizer; recognizer = null;
     if (x) { x.onend = null; x.onerror = null; x.onresult = null; try { x.abort(); } catch (_) {} }
   }
-  // Barge-in: microphone stays open while audio plays. Short, sustained speech
-  // interrupts playback; recognition then captures the user's new instruction.
-  var interruptStream = null, interruptAnalyser = null, interruptSource = null;
-  var interruptFrame = 0, interruptSamples = null, interruptHits = 0;
-  var interruptEnabled = false, interruptStartAt = 0;
+  var activeInterruptMonitor = null, playingAnswer = "";
   function stopInterruptMonitor() {
-    interruptEnabled = false;
-    if (interruptFrame) cancelAnimationFrame(interruptFrame);
-    interruptFrame = 0; interruptHits = 0;
-    if (interruptSource) { try { interruptSource.disconnect(); } catch (_) {} interruptSource = null; }
-    if (interruptStream) { interruptStream.getTracks().forEach(function (track) { track.stop(); }); interruptStream = null; }
-    interruptAnalyser = null;
+    var monitor = activeInterruptMonitor;
+    activeInterruptMonitor = null;
+    if (!monitor) return;
+    cancelAnimationFrame(monitor.frame);
+    if (monitor.source) monitor.source.disconnect();
+    if (monitor.stream) monitor.stream.getTracks().forEach(function (track) { track.stop(); });
   }
-  async function startInterruptMonitor() {
-    if (!voiceOpen || voiceMuted || !Recognition || !navigator.mediaDevices?.getUserMedia) return;
-    stopInterruptMonitor();
-    var session = voiceSession;
+  function interruptVoice() {
+    if (!playingAnswer || !voiceOpen || voiceMuted) return;
+    interruptedAnswer = playingAnswer;
+    stopVoiceAudio();
+    listenVoice();
+  }
+  async function startInterruptMonitor(seq) {
+    if (!navigator.mediaDevices?.getUserMedia || voiceContext?.state !== "running") return;
+    var monitor = { frame: 0, source: null, stream: null };
+    activeInterruptMonitor = monitor;
+    function current() {
+      return activeInterruptMonitor === monitor && seq === voicePlaySeq &&
+        voiceOpen && !voiceMuted && speaking;
+    }
     try {
       var stream = await navigator.mediaDevices.getUserMedia({ audio: {
         echoCancellation: true, noiseSuppression: true, autoGainControl: true
       }});
-      if (!voiceOpen || voiceMuted || session !== voiceSession) {
-        stream.getTracks().forEach(function (track) { track.stop(); }); return;
+      if (!current()) {
+        stream.getTracks().forEach(function (track) { track.stop(); });
+        return;
       }
-      if (!voiceContext) unlockVoiceAudio();
-      if (!voiceContext) { stream.getTracks().forEach(function (track) { track.stop(); }); return; }
-      interruptStream = stream;
-      interruptSource = voiceContext.createMediaStreamSource(stream);
-      interruptAnalyser = voiceContext.createAnalyser();
-      interruptAnalyser.fftSize = 1024;
-      interruptSource.connect(interruptAnalyser); // Never route microphone to speakers.
-      interruptSamples = new Float32Array(interruptAnalyser.fftSize);
-      interruptEnabled = true;
-      interruptStartAt = performance.now();
-      var noiseFloor = 0.012;
-      function sample() {
-        if (!interruptEnabled || !voiceOpen || voiceMuted || session !== voiceSession) return;
-        interruptAnalyser.getFloatTimeDomainData(interruptSamples);
+      monitor.stream = stream;
+      var analyser = voiceContext.createAnalyser();
+      analyser.fftSize = 1024;
+      monitor.source = voiceContext.createMediaStreamSource(stream);
+      monitor.source.connect(analyser); // The microphone is never routed to speakers.
+      var samples = new Float32Array(analyser.fftSize);
+      var noiseFloor = 0.012, loudSince = null;
+      var warmupUntil = performance.now() + 100;
+      function sample(now) {
+        if (!current()) return;
+        analyser.getFloatTimeDomainData(samples);
         var power = 0;
-        for (var i = 0; i < interruptSamples.length; i++) power += interruptSamples[i] * interruptSamples[i];
-        var rms = Math.sqrt(power / interruptSamples.length);
-        if (!speaking) { interruptHits = 0; interruptFrame = requestAnimationFrame(sample); return; }
-        // Echo cancellation is device-dependent; require a sustained voice-like rise.
-        var threshold = Math.max(0.065, noiseFloor * 4);
-        if (rms > threshold) interruptHits++; else { interruptHits = Math.max(0, interruptHits - 2); noiseFloor = Math.min(0.04, noiseFloor * 0.98 + rms * 0.02); }
-        if (performance.now() - interruptStartAt > 500 && interruptHits >= 9) {
-          stopVoiceAudio();
-          voiceState("Seni dinliyorum…");
-          listenVoice();
-          return;
+        for (var i = 0; i < samples.length; i++) power += samples[i] * samples[i];
+        var rms = Math.sqrt(power / samples.length);
+        if (now >= warmupUntil && rms > Math.max(0.045, noiseFloor * 3.5)) {
+          if (loudSince === null) loudSince = now;
+          if (now - loudSince >= 120) {
+            interruptVoice();
+            return;
+          }
+        } else {
+          loudSince = null;
+          if (rms < 0.04) noiseFloor += (rms - noiseFloor) * 0.04;
         }
-        interruptFrame = requestAnimationFrame(sample);
+        monitor.frame = requestAnimationFrame(sample);
       }
-      interruptFrame = requestAnimationFrame(sample);
+      monitor.frame = requestAnimationFrame(sample);
     } catch (_) {
-      // Permission denial or unsupported capture must never break text or playback.
-      stopInterruptMonitor();
+      if (current()) stopInterruptMonitor();
     }
+  }
+  function showVoicePlayback(answer, seq) {
+    playingAnswer = answer;
+    $("kv51VoiceModal").querySelector(".kv51-interrupt").hidden = false;
+    voiceState("KimyaBot konuşuyor…");
+    startInterruptMonitor(seq);
+  }
+  function normalizeVoiceWords(text) {
+    return text.toLocaleLowerCase("tr").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+  function matchesPlaybackEcho(transcript, answer) {
+    var words = normalizeVoiceWords(transcript);
+    return words.split(" ").length >= 4 && (" " + normalizeVoiceWords(answer) + " ").includes(" " + words + " ");
   }
   function stopVoiceAudio() {
     stopInterruptMonitor();
+    playingAnswer = "";
+    var interrupt = $("kv51VoiceModal")?.querySelector(".kv51-interrupt");
+    if (interrupt) interrupt.hidden = true;
     voicePlaySeq++;
     if (voiceFetch) { voiceFetch.abort(); voiceFetch = null; }
     if (voiceBufferSource) {
@@ -273,6 +300,7 @@
     abortVoiceRecognition();
     stopVoiceAudio();
     var seq = voicePlaySeq;
+    interruptedAnswer = "";
     speaking = true;
     function current() { return seq === voicePlaySeq && voiceOpen && !voiceMuted; }
     function finish() {
@@ -283,7 +311,7 @@
     function failed() {
       if (!current()) return;
       stopVoiceAudio();
-      voiceState("Ses oynatılamadı. Yanıtı okuyabilir veya mikrofonu kapatıp yazabilirsin.");
+      listenVoice("Ses oynatılamadı. Yanıtı okuyabilir veya yeni bir soru söyleyebilirsin.");
     }
     var client = typeof kv17AuthClient !== "undefined" ? kv17AuthClient : null;
     var controller = new AbortController();
@@ -310,7 +338,7 @@
           voiceBufferSource = source;
           source.onended = finish;
           source.start();
-          voiceState("KimyaBot konuşuyor…");
+          showVoicePlayback(readable, seq);
           return;
         } catch (_) { /* Try native audio if Web Audio cannot decode the response. */ }
       }
@@ -320,7 +348,7 @@
       voiceAudioEl.onended = finish;
       voiceAudioEl.onerror = failed;
       await voiceAudioEl.play();
-      if (current()) voiceState("KimyaBot konuşuyor…");
+      if (current()) showVoicePlayback(readable, seq);
     } catch (_) {
       failed();
     } finally {
@@ -366,51 +394,67 @@
     if (!voiceOpen) return;
     voiceOpen = false;
     voiceSession++;
+    interruptedAnswer = "";
     abortVoiceRecognition();
     stopVoiceAudio();
     $("kv51VoiceModal").hidden = true;
     if (voiceFocus?.isConnected) voiceFocus.focus();
     voiceFocus = null;
   }
-  function listenVoice() {
-    if (!voiceOpen || voiceMuted || speaking || voiceRequestInProgress || recognizer) return;
-    if (!Recognition) return;
+  window.addEventListener("pagehide", closeVoice);
+  function voiceInputUnavailable(message) {
+    if (!voiceMuted) $("kv51VoiceModal").querySelector(".kv51-mute").click();
+    voiceState(message);
+  }
+  function listenVoice(statusMessage) {
+    if (!voiceOpen || voiceMuted || speaking || voiceRequestInProgress || recognizer || !Recognition) return;
+    clearTimeout(voiceListenTimer);
+    var session = voiceSession;
+    function retry() {
+      voiceState("Dinliyorum…");
+      voiceListenTimer = setTimeout(function () {
+        if (session === voiceSession) listenVoice();
+      }, 450);
+    }
     try {
       var r = new Recognition(); recognizer = r;
       r.lang = "tr-TR"; r.continuous = false; r.interimResults = false; r.maxAlternatives = 1;
-      voiceState("Dinliyorum… Kimya sorunu söyle.");
+      voiceState(statusMessage || (interruptedAnswer ? "Seni dinliyorum…" : "Dinliyorum… Kimya sorunu söyle."));
       r.onresult = function (e) {
+        if (recognizer !== r) return;
         var transcript = Array.from(e.results).map(function (x) { return x[0] ? x[0].transcript : ""; }).join(" ").trim();
-        if (!transcript || !voiceOpen || voiceMuted) return;
-        voiceState("Sen: " + transcript);
-        recognizer = null;
-        r.onresult = null; r.onend = null; r.onerror = null;
-        try { r.stop(); } catch (_) {}
+        if (!transcript) return;
+        var echo = interruptedAnswer && matchesPlaybackEcho(transcript, interruptedAnswer);
+        interruptedAnswer = "";
+        abortVoiceRecognition();
+        if (echo) {
+          retry();
+          return;
+        }
         askVoice(transcript);
       };
       r.onerror = function (e) {
         if (recognizer !== r) return;
         recognizer = null;
-        if (e.error === "aborted" || e.error === "no-speech") {
-          if (voiceOpen && !voiceMuted && !speaking && !voiceRequestInProgress) {
-            voiceState("Dinliyorum…");
-            setTimeout(function () { if (voiceOpen && !voiceMuted && !speaking && !voiceRequestInProgress && !recognizer) listenVoice(); }, 450);
-          }
-          return;
+        interruptedAnswer = "";
+        if (e.error === "aborted" || e.error === "no-speech") retry();
+        else if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+          voiceInputUnavailable("Mikrofon izni verilmedi. Yazarak devam edebilir veya tarayıcıdan izin verebilirsin.");
+        } else {
+          voiceInputUnavailable("Sesli giriş kullanılamıyor. Yazarak devam edebilir veya mikrofonu yeniden açabilirsin.");
         }
-        voiceState("Mikrofon açılamadı: " + (e.error || "bilinmeyen hata"));
       };
       r.onend = function () {
-        if (recognizer === r) {
-          recognizer = null;
-          if (voiceOpen && !voiceMuted && !speaking && !voiceRequestInProgress) {
-            voiceState("Dinliyorum…");
-            setTimeout(function () { if (voiceOpen && !voiceMuted && !speaking && !voiceRequestInProgress && !recognizer) listenVoice(); }, 450);
-          }
-        }
+        if (recognizer !== r) return;
+        recognizer = null;
+        interruptedAnswer = "";
+        retry();
       };
       r.start();
-    } catch (e) { recognizer = null; voiceState("Mikrofon başlatılamadı: " + (e.message || e)); }
+    } catch (_) {
+      recognizer = null;
+      voiceInputUnavailable("Mikrofon başlatılamadı. Yazarak devam edebilirsin.");
+    }
   }
   async function askVoice(message) {
     if (!voiceOpen || voiceRequestInProgress) return;
@@ -426,9 +470,10 @@
     result.hidden = true;
     voiceState("KimyaBot düşünüyor…");
     try {
+      var request;
       field.value = message;
-      var request = window.askBot("main");
-      field.value = draft;
+      try { request = window.askBot("main"); }
+      finally { field.value = draft; }
       answer = await request;
     } catch (_) {
       answer = "";
@@ -440,7 +485,9 @@
     }
     if (session !== voiceSession) return;
     if (!isReply(answer)) {
-      voiceState("Yanıt alınamadı. Hesabını ve bağlantını kontrol edip tekrar dene.");
+      var retryMessage = "Yanıt alınamadı. Hesabını ve bağlantını kontrol edip tekrar dene.";
+      if (voiceMuted) voiceState(retryMessage);
+      else listenVoice(retryMessage);
       return;
     }
     result.textContent = answer;
