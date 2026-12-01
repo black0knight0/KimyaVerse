@@ -1606,7 +1606,7 @@ const KV17_SUPABASE_URL = 'https://aigugdpcuzhiqptotzfk.supabase.co';
 const KV17_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_rboHEW_18AlWn7ltIgCQDw_B8aQozKJ';
 let kv17AuthClient=null,kv17Session=null,kv17AuthBusy=false;
 let kvCloudReady=false,kvCloudTimer=null,kvAuthMode='register',kvAuthStage=1;
-let kvCloudRevision=null,kvCloudSaving=false,kvCloudPullInFlight=null;
+let kvCloudRevision=null,kvCloudSaving=false,kvCloudPullInFlight=null,kv17AuthInitialized=false;
 const kv17ById=id=>document.getElementById(id);
 const kv17AuthMessage=msg=>{const e=kv17ById('kv17AuthStatus');if(e)e.textContent=msg};
 const kvValidEmail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
@@ -1620,11 +1620,23 @@ function kv17AuthUI(){const email=kv17Session?.user?.email||'',chip=kv17ById('kv
  const head=kv17ById('kv17AuthPanel')?.querySelector('.kv17-auth-head h3');if(head)head.textContent=email?'Hesabın ve bulut ilerlemen':'Hesabını oluştur veya giriş yap';
 }
 async function kv17InitAuth(){
- try{const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');kv17AuthClient=mod.createClient(KV17_SUPABASE_URL,KV17_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ try{
+ if(kv17AuthInitialized && kv17AuthClient){
+  const {data,error}=await kv17AuthClient.auth.getSession();
+  if(error)throw error;
+  kv17Session=data?.session||null;
+  kv17AuthUI();
+  if(kv17Session)await kvCloudPull();
+  else kv17AuthMessage('Giriş yapmak için e-posta ve şifreni yaz.');
+  return;
+ }
+ const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');kv17AuthClient=mod.createClient(KV17_SUPABASE_URL,KV17_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const {data,error}=await kv17AuthClient.auth.getSession();if(error)throw error;kv17Session=data?.session||null;window.kv32AuthChanged?.(null,kv17Session?.user?.id||null);
  kv17AuthClient.auth.onAuthStateChange((event,session)=>{const oldId=kv17Session?.user?.id;kv17Session=session;if(oldId!==session?.user?.id){kvCloudReady=false;kvCloudRevision=null;}window.kv32AuthChanged?.(oldId,session?.user?.id||null);kv17AuthUI();if(event==='PASSWORD_RECOVERY'){kvSetAuthMode('register');kvRegStep(3);kv17AuthMessage('Şifre sıfırlama bağlantısı açıldı. Yeni şifreni oluştur.')}if(session?.user?.id&&(!kvCloudReady||oldId!==session.user.id)){setTimeout(()=>{if(kv17Session?.user?.id===session.user.id)kvCloudPull()},0)}else if(!session){kvCloudReady=false;kvCloudRevision=null}});
+ kv17AuthInitialized=true;
  kv17AuthUI();if(kv17Session)await kvCloudPull();else kv17AuthMessage('Kayıt olmak için e-postanı doğrula veya Giriş Yap sekmesini seç.');
- }catch(err){kv17AuthMessage('Giriş servisine bağlanılamadı: '+err.message)}
+ }catch(err){kv17AuthMessage('Giriş servisine bağlanılamadı: '+err.message+'. Bağlantı yenilendiyse Tekrar bağlan butonuna bas.')}
+
 }
 async function kv17SendEmailCode(){if(kv17AuthBusy||!kv17AuthClient)return;const email=kv17ById('kv17LoginEmail').value.trim();if(!kvValidEmail(email)){kv17AuthMessage('Geçerli bir e-posta adresi yaz.');return}kv17AuthBusy=true;try{const {error}=await kv17AuthClient.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:'https://black0knight0.github.io/KimyaVerse/'}});if(error)throw error;kvRegStep(2);kv17AuthMessage('Kod gönderildi. Gelen kutunu kontrol et.');}catch(e){kv17AuthMessage('Kod gönderilemedi: '+e.message)}finally{kv17AuthBusy=false}}
 async function kv17VerifyEmailCode(){if(kv17AuthBusy||!kv17AuthClient)return;const email=kv17ById('kv17LoginEmail').value.trim(),token=kv17ById('kv17LoginCode').value.trim();if(!/^\d{6}$/.test(token)){kv17AuthMessage('6 haneli doğrulama kodunu gir.');return}kv17AuthBusy=true;try{const {data,error}=await kv17AuthClient.auth.verifyOtp({email,token,type:'email'});if(error)throw error;kv17Session=data.session;kvRegStep(3);kv17AuthUI();kv17AuthMessage('E-posta doğrulandı! Şimdi şifreni oluştur.');}catch(e){kv17AuthMessage('Kod doğrulanamadı: '+e.message)}finally{kv17AuthBusy=false}}
@@ -1705,7 +1717,21 @@ async function kvCloudPush(){
 }
 window.kvCloudSchedule=()=>{if(!kvCloudReady)return;clearTimeout(kvCloudTimer);kvCloudTimer=setTimeout(kvCloudPush,900)};
 window.addEventListener('pagehide',()=>{if(kvCloudReady)kvCloudPush()});
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',kv17InitAuth);else kv17InitAuth();</script>
+function kv17EnsureReconnectButton(){
+ const panel=kv17ById('kv17AuthPanel'),chip=kv17ById('kv17AuthChip');
+ if(!panel||!chip||kv17ById('kv17RetryConnect'))return;
+ const button=document.createElement('button');
+ button.id='kv17RetryConnect';button.type='button';button.className='btn alt';
+ button.textContent='Bağlantıyı yeniden dene';
+ button.style.cssText='margin:8px 0;padding:8px 12px;font-size:13px';
+ button.onclick=async function(){
+  button.disabled=true;button.textContent='Bağlanıyor…';
+  try{await kv17InitAuth()}finally{button.disabled=false;button.textContent='Bağlantıyı yeniden dene'}
+ };
+ chip.insertAdjacentElement('afterend',button);
+}
+window.addEventListener('online',function(){if(!kvCloudReady&&kv17Session)kvCloudPull();else if(!kv17AuthInitialized)kv17InitAuth()});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){kv17EnsureReconnectButton();kv17InitAuth()});else{kv17EnsureReconnectButton();kv17InitAuth()}</script>
 <style>#feedbackStatus14.kv-send-state{margin-top:14px;padding:15px 18px;border-radius:14px;font-weight:650;border:1px solid #6084a5;background:#122b43;color:#e8f4ff;line-height:1.55}
 #feedbackStatus14.kv-send-success{background:#103a34;border-color:#43c5a4;color:#b8ffe8}
 #feedbackStatus14.kv-send-error{background:#422334;border-color:#f38ba3;color:#ffe0e7}
