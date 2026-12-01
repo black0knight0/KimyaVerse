@@ -4265,7 +4265,9 @@ function render(){const nav=document.querySelector('nav.mainnav');const main=doc
  button.addEventListener('click',()=>window.go?.('periodic'));
  const page=document.createElement('section');page.id='periodic';page.className='page';
  page.innerHTML=`<section class="kv50-periodic-hero"><div class="eyebrow">KİMYAVERSE · 118 ELEMENT</div><h1>Periyodik Tablo</h1><p>Bir elementin üzerine gel: atom numarası, kütlesi, sınıfı, grubu, periyodu ve kısa bilgisi görünsün. Bilgi kartı üzerine gelmediğinde kaybolur.</p></section><div class="kv50-pt-legend" id="kv50Legend"></div><div class="kv50-pt-filter"><input id="kv50Search" type="search" placeholder="Element veya simge ara · Fe, Oksijen…" aria-label="Element ara"></div><div class="kv50-pt-scroll"><div class="kv50-pt-grid" id="kv50ElementGrid"></div></div><p class="kv50-periodic-tip">Bilgisayarda: fareyi üzerine getir. Telefonda: elemente kısa dokun. Klavyede: Tab ile elementleri seç.</p>`;
- main.append(page);
+ // Keep the shared account/settings/credits footer beneath the periodic table.
+ const footer=main.querySelector('footer.footer');
+ if(footer)main.insertBefore(page,footer);else main.append(page);
  popup=document.createElement('aside');popup.className='kv50-info-popup';popup.setAttribute('role','tooltip');document.body.append(popup);
  const grid=$('kv50ElementGrid');for(const d of DATA){const cell=document.createElement('div');cell.className='kv50-element';cell.dataset.atomic=d.z;cell.dataset.search=(d.name+' '+d.sym).toLocaleLowerCase('tr');cell.style.setProperty('--kv50-color',COLORS[d.cat]);cell.style.gridRow=String(d.period);cell.style.gridColumn=String(d.group);
  cell.setAttribute('tabindex','0');cell.setAttribute('aria-label',`${d.name}, atom numarası ${d.z}, ${d.category}`);
@@ -4401,6 +4403,6 @@ window.KV50Arcade={launch,supports:id=>handled.has(id)};
 })();
 
 </script>
-<link rel="stylesheet" href="kv51-ui.css?v=58">
-<script src="kv51-upgrades.js?v=66"></script>
+<link rel="stylesheet" href="kv51-ui.css?v=59">
+<script src="kv51-upgrades.js?v=67"></script>
 </body></html>
