@@ -5,7 +5,7 @@ const KV17_SUPABASE_URL = 'https://aigugdpcuzhiqptotzfk.supabase.co';
 const KV17_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_rboHEW_18AlWn7ltIgCQDw_B8aQozKJ';
 let kv17AuthClient=null,kv17Session=null,kv17AuthBusy=false;
 let kvCloudReady=false,kvCloudTimer=null,kvAuthMode='register',kvAuthStage=1;
-let kvCloudRevision=null,kvCloudSaving=false,kvCloudPullInFlight=null,kv17AuthInitialized=false;
+let kvCloudRevision=null,kvCloudSaveInFlight=null,kvCloudPullInFlight=null,kv17AuthInitialized=false;
 const kv17ById=id=>document.getElementById(id);
 const kv17AuthMessage=msg=>{const e=kv17ById('kv17AuthStatus');if(e)e.textContent=msg};
 const kvValidEmail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
@@ -34,7 +34,7 @@ async function kv17InitAuth(){
  kv17AuthClient.auth.onAuthStateChange((event,session)=>{const oldId=kv17Session?.user?.id;kv17Session=session;if(oldId!==session?.user?.id){kvCloudReady=false;kvCloudRevision=null;}window.kv32AuthChanged?.(oldId,session?.user?.id||null);kv17AuthUI();if(event==='PASSWORD_RECOVERY'){kvSetAuthMode('register');kvRegStep(3);kv17AuthMessage('Şifre sıfırlama bağlantısı açıldı. Yeni şifreni oluştur.')}if(session?.user?.id&&(!kvCloudReady||oldId!==session.user.id)){setTimeout(()=>{if(kv17Session?.user?.id===session.user.id)kvCloudPull()},0)}else if(!session){kvCloudReady=false;kvCloudRevision=null}});
  kv17AuthInitialized=true;
  kv17AuthUI();if(kv17Session)await kvCloudPull();else kv17AuthMessage('Kayıt olmak için e-postanı doğrula veya Giriş Yap sekmesini seç.');
- }catch(err){kv17AuthMessage('Giriş servisine bağlanılamadı: '+err.message+'. Bağlantı yenilendiyse Tekrar bağlan butonuna bas.')}
+ }catch(err){kv17AuthMessage('Giriş servisine bağlanılamadı. Bağlantını kontrol edip yeniden dene.')}
 
 }
 async function kv17SendEmailCode(){if(kv17AuthBusy||!kv17AuthClient)return;const email=kv17ById('kv17LoginEmail').value.trim();if(!kvValidEmail(email)){kv17AuthMessage('Geçerli bir e-posta adresi yaz.');return}kv17AuthBusy=true;try{const {error}=await kv17AuthClient.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:'https://black0knight0.github.io/KimyaVerse/'}});if(error)throw error;kvRegStep(2);kv17AuthMessage('Kod gönderildi. Gelen kutunu kontrol et.');}catch(e){kv17AuthMessage('Kod gönderilemedi: '+e.message)}finally{kv17AuthBusy=false}}
@@ -49,17 +49,25 @@ function kv28ResetGuest(){state=structuredClone(initial);state.stats={score:0,st
 }
 async function kv17SignOutEmail(){if(!kv17AuthClient)return;try{
  clearTimeout(kvCloudTimer);
- if(kvCloudReady){await kvCloudPush();if(!kvCloudReady)throw new Error('Bulut eşitlemesi doğrulanamadı; veri kaybını önlemek için çıkış durduruldu.');}
+ if(kvCloudReady){
+  const userId=kv17Session?.user?.id;
+  if(kvCloudSaveInFlight)await kvCloudSaveInFlight.operation;
+  if(userId!==kv17Session?.user?.id||!await kvCloudPush()){
+   throw new Error('İlerlemen eşitlenemedi. Bağlantını kontrol edip tekrar dene veya ilerleme yedeğini al.');
+  }
+ }
  const {error}=await kv17AuthClient.auth.signOut();if(error)throw error;
  kv17Session=null;kvCloudReady=false;kvCloudRevision=null;kv28ResetGuest();kv17AuthUI();kv17AuthMessage('Çıkış yapıldı. Hesap ilerlemen gizlendi; misafir oturumu başladı.');
  }catch(e){kv17AuthMessage('Çıkış yapılamadı: '+e.message)}}
 // Bulut verisi yalnızca giriş yapan kullanıcının RLS ile korunan satırında tutulur.
-// Yeni cihazda sunucudaki kayıt önceliklidir; boş bulutta ilk cihazın yerel verisi yüklenir.
+// Başka bir oturumdan kalan ilerleme yeni bir hesaba kendiliğinden aktarılmaz.
 async function kvCloudPull(){
- if(kvCloudPullInFlight)return kvCloudPullInFlight;
+ const userId=kv17Session?.user?.id;
+ if(!userId)return;
+ if(kvCloudPullInFlight?.userId===userId)return kvCloudPullInFlight.operation;
  const operation=kvCloudPullOnce();
- kvCloudPullInFlight=operation;
- try{return await operation}finally{if(kvCloudPullInFlight===operation)kvCloudPullInFlight=null}
+ kvCloudPullInFlight={userId,operation};
+ try{return await operation}finally{if(kvCloudPullInFlight?.operation===operation)kvCloudPullInFlight=null}
 }
 async function kvCloudPullOnce(){
  if(!kv17Session?.user||!kv17AuthClient)return;
@@ -79,14 +87,34 @@ async function kvCloudPullOnce(){
  // Yeni hesap için temiz ilerleme. Misafir ilerlemesi başka kullanıcıya otomatik aktarılmaz.
  state=structuredClone(initial);state.stats={score:0,stars:0,combo:0,mistakes:0,correct:0,attempts:0,today:{}};state.responses={};
  try{kvCounters();refreshCounters();renderProfile();renderBadges()}catch(_){}
- kvCloudReady=true;await kvCloudPush();
+  kvCloudReady=true;
+  if(!await kvCloudPush())return;
  }
- kvCloudReady=true;
- }catch(e){kv17AuthMessage('Bulut eşitleme başarısız: '+e.message+'. Supabase SQL kurulumunu kontrol et.');kvCloudReady=false}}
+ if(kv17Session?.user?.id===userId)kvCloudReady=true;
+ }catch(e){
+  if(kv17Session?.user?.id!==userId)return;
+  kv17AuthMessage('İlerlemen yüklenemedi. Bağlantını kontrol edip tekrar dene.');
+  kvCloudReady=false;
+ }
+}
 async function kvCloudPush(){
- if(!kvCloudReady||!kv17Session?.user||!kv17AuthClient)return;
- if(kvCloudSaving){clearTimeout(kvCloudTimer);kvCloudTimer=setTimeout(kvCloudPush,1200);return}
- kvCloudSaving=true;
+ if(!kvCloudReady||!kv17Session?.user||!kv17AuthClient)return false;
+ const userId=kv17Session.user.id;
+ if(kvCloudSaveInFlight){
+  const request=kvCloudSaveInFlight;
+  if(request.userId!==userId){
+   await request.operation;
+   return kv17Session?.user?.id===userId&&kvCloudPush();
+  }
+  clearTimeout(kvCloudTimer);
+  kvCloudTimer=setTimeout(kvCloudPush,1200);
+  return request.operation;
+ }
+ const operation=kvCloudPushOnce();
+ kvCloudSaveInFlight={userId,operation};
+ try{return await operation}finally{if(kvCloudSaveInFlight?.operation===operation)kvCloudSaveInFlight=null}
+}
+async function kvCloudPushOnce(){
  const uid=kv17Session.user.id,snapshot=JSON.parse(JSON.stringify(state)),record={user_id:uid,progress:snapshot,updated_at:new Date().toISOString()};
  try{
   let resp;
@@ -96,23 +124,26 @@ async function kvCloudPush(){
    resp=await kv17AuthClient.from('kv_progress').insert(record).select('updated_at').maybeSingle();
   }
   if(resp.error)throw resp.error;
-  if(uid!==kv17Session?.user?.id)return;
+  if(uid!==kv17Session?.user?.id)return false;
   if(!resp.data?.updated_at){
    kvCloudReady=false;
    try{localStorage.setItem('kv22_sync_conflict_backup',JSON.stringify({saved_at:new Date().toISOString(),data:snapshot}))}catch(_){}
    kv17AuthMessage('Başka cihazın verileri değişmiş olabilir. Yerel yedek korundu. Bu cihazdaki değişiklikleri kaybetmemek için ilerleme yedeğini dışa aktar; sonra bulut eşitlemesini yeniden aç.');
-   return;
+   return false;
   }
   kvCloudRevision=resp.data.updated_at;kv17AuthMessage('Buluta kaydedildi ✓');
-  if(uid===kv17Session?.user?.id&&JSON.stringify(snapshot)!==JSON.stringify(state))window.kvCloudSchedule?.();
+  if(JSON.stringify(snapshot)!==JSON.stringify(state))window.kvCloudSchedule?.();
+  return true;
  }catch(e){
+  if(uid!==kv17Session?.user?.id)return false;
   // INSERT race/overlapping updates never overwrite another device silently.
   if(e?.code==='23505'){
    kvCloudReady=false;
    try{localStorage.setItem('kv22_sync_conflict_backup',JSON.stringify({saved_at:new Date().toISOString(),data:snapshot}))}catch(_){}
    kv17AuthMessage('Bulutta eşzamanlı kayıt bulundu. Yerel ilerleme yedeklendi; hesabı yeniden eşitlemeden önce ilerleme yedeğini dışa aktar.');
-  }else kv17AuthMessage('Buluta kaydedilemedi: '+String(e?.message||e));
- }finally{kvCloudSaving=false}
+  }else kv17AuthMessage('İlerlemen eşitlenemedi. Bağlantını kontrol edip tekrar dene.');
+  return false;
+ }
 }
 window.kvCloudSchedule=()=>{if(!kvCloudReady)return;clearTimeout(kvCloudTimer);kvCloudTimer=setTimeout(kvCloudPush,900)};
 window.addEventListener('pagehide',()=>{if(kvCloudReady)kvCloudPush()});
