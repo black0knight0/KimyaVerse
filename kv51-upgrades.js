@@ -295,13 +295,16 @@
   }
   async function speakBotAnswer(answer) {
     if (!voiceOpen || voiceMuted) return;
-    var readable = String(answer || "").replace(/[*#_`]/g, "").trim().slice(0, 2500);
+    var readable = String(answer || "").replace(/[*#_`]/g, "").trim().slice(0, 520);
     if (!readable) return;
     abortVoiceRecognition();
     stopVoiceAudio();
     var seq = voicePlaySeq;
     interruptedAnswer = "";
     speaking = true;
+    playingAnswer = readable;
+    var interruptButton = $("kv51VoiceModal")?.querySelector(".kv51-interrupt");
+    if (interruptButton) interruptButton.hidden = false;
     function current() { return seq === voicePlaySeq && voiceOpen && !voiceMuted; }
     function finish() {
       if (!current()) return;
@@ -316,8 +319,8 @@
     var client = typeof kv17AuthClient !== "undefined" ? kv17AuthClient : null;
     var controller = new AbortController();
     voiceFetch = controller;
-    voiceState("Doğal ses hazırlanıyor…");
-    var timeout = setTimeout(function () { controller.abort(); }, 16000);
+    voiceState("Ses hazırlanıyor… İstersen Araya gir düğmesiyle hemen konuşabilirsin.");
+    var timeout = setTimeout(function () { controller.abort(); }, 7500);
     try {
       if (!client?.functions) throw new Error("Ses bağlantısı bulunamadı");
       var response = await client.functions.invoke("kimyabot-ses", {
