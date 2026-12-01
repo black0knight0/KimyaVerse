@@ -12,17 +12,20 @@ function apply(p){
  if(!p)return;
  const grade=Number(p.grade);
  const teacherPanel=$("kv55TeacherPanel");if(teacherPanel)teacherPanel.hidden=p.role!=="teacher";
- if(window.state&&[9,10,11,12].includes(grade)&&Number(window.state.grade)!==grade){
-  window.state.grade=grade;
-  try{if(typeof window.store==="function")window.store();}catch(_){}
+ const teacherLink=$("kv55TeacherLink");if(teacherLink)teacherLink.hidden=p.role!=="teacher";
+ if(typeof state!=="undefined"&&[9,10,11,12].includes(grade)&&Number(state.grade)!==grade){
+  state.grade=grade;
+  try{store();refreshCounters();}catch(_){}
  }
- ["profileGrade","testGradeSelect","kv47GameGrade","kv23Grade","kv22Grade","kv33SlideGrade","kv33CardGrade","kv50BotGrade"].forEach(id=>{
+ ["profileGrade","testGradeSelect","kv47GameGrade","kv23Grade","kv22Grade","kv22OnlineGrade","kv33SlideGrade","kv33CardGrade","kv50BotGrade"].forEach(id=>{
   const sel=$(id);if(!sel)return;
   const desired=String(grade);if(sel.value!==desired&&Array.from(sel.options).some(o=>o.value===desired)){
    sel.value=desired;
    sel.dispatchEvent(new Event("change",{bubbles:true}));
   }
  });
+ const labGrade=$("kv43LabControls")?.querySelector('.kv43-grades [data-grade="'+grade+'"]');
+ if(p.role!=="teacher"&&labGrade?.getAttribute("aria-pressed")!=="true")labGrade?.click();
  const tab=$("gradeTabs")?.querySelector('[data-grade="'+grade+'"]');
  if(tab&&!tab.classList.contains("sel"))tab.click();
  const label=$("kv55WelcomePersonal");if(label){
@@ -35,11 +38,14 @@ function apply(p){
 function filterChoices(){
  if(!prefs)return;
  const grade=String(selectedGrade()),allAllowed=prefs.role==="teacher";
+ $("kv43LabControls")?.querySelectorAll('.kv43-grades [data-grade]').forEach(button=>{
+  button.hidden=!allAllowed&&button.dataset.grade!==grade;
+ });
  const tabs=$("gradeTabs");
  if(tabs)tabs.querySelectorAll("[data-grade]").forEach(btn=>{
   btn.hidden=!allAllowed&&btn.dataset.grade!==grade;
  });
- ["testGradeSelect","kv47GameGrade","kv23Grade","kv22Grade","kv33SlideGrade","kv33CardGrade","kv50BotGrade"].forEach(id=>{
+ ["testGradeSelect","kv47GameGrade","kv23Grade","kv22Grade","kv22OnlineGrade","kv33SlideGrade","kv33CardGrade","kv50BotGrade"].forEach(id=>{
   const sel=$(id);if(!sel)return;
   for(const o of sel.options){
    const match=o.value===grade;
@@ -122,7 +128,7 @@ function settings(){
 }
 function teacher(){
  const games=$("games");if(!games||$("kv55TeacherPanel"))return;
- const panel=e("section","kv55-teacher panel");panel.id="kv55TeacherPanel";
+ const panel=e("section","kv55-teacher panel");panel.id="kv55TeacherPanel";panel.hidden=prefs?.role!=="teacher";
  panel.append(e("h2","","Öğretmen için sınıf etkinlikleri"),e("p","","Kimya Tabu, Bingo ve Arena'yı akıllı tahtada oynatabilirsin. Aşağıdan bir çalışma yönergesi oluşturup bağlantısını öğrencilerle paylaşabilirsin."));
  const row=e("div","kv55-teacher-grid");
  const grade=e("select");for(let i=9;i<=12;i++){let o=e("option","",i+". sınıf");o.value=i;grade.append(o);}grade.value=String(selectedGrade());
@@ -145,9 +151,18 @@ function teacher(){
  };
  const copy=e("button","btn alt","Bağlantıyı kopyala");copy.type="button";
  copy.onclick=async()=>{if(!output.value.startsWith("http"))return;try{await navigator.clipboard.writeText(output.value);copy.textContent="Kopyalandı";}catch(_){output.select();document.execCommand("copy");}};
- const note=e("p","kv55-teacher-note","Bu özellik paylaşılabilir ödev yönergesi oluşturur. Öğrenci teslimlerini, puanlarını veya tamamlanma durumlarını henüz takip etmez; bunun için daha sonra Supabase bağlantısı gerekir.");
+ const note=e("p","kv55-teacher-note","Yönergeyi bağlantıyı alan herkes okuyabilir. Öğrenci bilgilerini bağlantıya ekleme.");
  panel.append(row,create,output,copy,note);
  games.append(panel);
+ const workshop=$("kv33-studio")?.querySelector(".sectionhead");
+ if(workshop){
+  const link=e("button","btn alt","Ödev yönergesi oluştur");
+  link.id="kv55TeacherLink";
+  link.type="button";
+  link.hidden=prefs?.role!=="teacher";
+  link.onclick=()=>{window.go?.("games");panel.scrollIntoView({block:"start"});topic.focus({preventScroll:true});};
+  workshop.append(link);
+ }
 }
 function receiveHomework(){
  const raw=new URLSearchParams(location.search).get("kvhw");if(!raw||raw.length>2500)return;
@@ -159,7 +174,7 @@ function receiveHomework(){
   panel.append(e("h3","","Öğretmeninden bir çalışma"),e("strong","",d.g+". sınıf · "+d.t.slice(0,100)),e("p","",d.n.slice(0,500)));
   if(d.d)panel.append(e("p","","Teslim tarihi: "+d.d.slice(0,10)));
   const action=e("button","btn alt","Çalışmaya git");action.onclick=()=>{if(typeof window.go==="function")window.go("tests");};
-  panel.append(action,e("small","","Bu bağlantı yalnızca yönergeyi paylaşır; teslim kaydı göndermez."));
+  panel.append(action);
   const home=$("home");if(home)home.prepend(panel);
  }catch(_){}
 }
@@ -195,7 +210,7 @@ function init(){
   let msg=e("p","kv55-home-note");msg.id="kv55WelcomePersonal";
   const hero=home.querySelector(".herotext");if(hero)hero.append(msg);
  }
- document.addEventListener("click",event=>{if(event.target.closest("nav [data-page],.kv15-profile-menu button"))setTimeout(filterChoices,80);});
+ document.addEventListener("click",event=>{if(event.target.closest("nav [data-page],button[data-side-page],.kv15-profile-menu button"))setTimeout(filterChoices,80);});
  document.addEventListener("change",event=>{
   if(event.target?.id==="profileGrade"&&prefs&&[9,10,11,12].includes(Number(event.target.value)))focusGrade(event.target.value);
  });

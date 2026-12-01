@@ -253,3 +253,63 @@
 #games #gameCards .kv47-game-card .kv53-art{display:block!important;width:100%;height:100%;object-fit:cover}
 @media(max-width:1050px){#games #gameCards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:520px){#games #gameCards{grid-template-columns:minmax(0,1fr)!important}}
+
+.kv-test-nav { margin-block: 12px 18px; }
+.kv51-voice-modal { overflow: auto; overscroll-behavior: contain; }
+.kv51-voice-answer {
+  width: min(100%, 520px);
+  max-height: 28dvh;
+  overflow: auto;
+  padding: 12px 16px;
+  text-align: start;
+  white-space: pre-wrap;
+  border: 1px solid #49597a;
+  border-radius: 14px;
+}
+.kv51-voice-form {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: min(100%, 520px);
+}
+.kv51-voice-form[hidden] { display: none; }
+.kv51-voice-form input { width: 100%; min-width: 0; }
+.kv51-voice-modal button:focus-visible { outline: 2px solid #9aceff; outline-offset: 3px; }
+@media (max-height: 650px) {
+  .kv51-voice-modal .kv51-orb { width: 80px; height: 80px; }
+  .kv51-voice-modal .kv51-voice-mid { gap: 10px; }
+}
+#kv23-reels .kv25-player iframe[hidden],
+.kv-instagram-choice[hidden] { display: none !important; }
+.kv-instagram-choice {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+}
+#kv23-reels .kv-feed-title,
+#kv23-reels .kv-feed-settings {
+  width: min(100%, 460px);
+  margin-inline: auto;
+}
+#kv23-reels .kv-feed-title { font-size: clamp(23px,3vw,32px); margin-block: 8px; }
+#kv23-reels .kv-feed-settings {
+  box-sizing: border-box;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  background: #101b36;
+  border: 1px solid #435982;
+  border-radius: 12px;
+}
+#kv23-reels .kv-feed-settings summary { cursor: pointer; padding: 6px 0; }
+#kv23-reels .kv-feed-settings .kv24-feed-controls { display: flex !important; }
+#kv23-reels .kv-feed-settings .kv24-feed-controls label { min-width: 115px; }
+.kv-feed-saved { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.kv-feed-add input { width: 100%; }
+#kv55TeacherLink[hidden],
+#gradeTabs button[hidden],
+#kv43LabControls button[hidden] { display: none !important; }
