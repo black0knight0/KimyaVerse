@@ -1606,7 +1606,7 @@ const KV17_SUPABASE_URL = 'https://aigugdpcuzhiqptotzfk.supabase.co';
 const KV17_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_rboHEW_18AlWn7ltIgCQDw_B8aQozKJ';
 let kv17AuthClient=null,kv17Session=null,kv17AuthBusy=false;
 let kvCloudReady=false,kvCloudTimer=null,kvAuthMode='register',kvAuthStage=1;
-let kvCloudRevision=null,kvCloudSaving=false;
+let kvCloudRevision=null,kvCloudSaving=false,kvCloudPullInFlight=null;
 const kv17ById=id=>document.getElementById(id);
 const kv17AuthMessage=msg=>{const e=kv17ById('kv17AuthStatus');if(e)e.textContent=msg};
 const kvValidEmail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
@@ -1622,12 +1622,12 @@ function kv17AuthUI(){const email=kv17Session?.user?.email||'',chip=kv17ById('kv
 async function kv17InitAuth(){
  try{const mod=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');kv17AuthClient=mod.createClient(KV17_SUPABASE_URL,KV17_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const {data,error}=await kv17AuthClient.auth.getSession();if(error)throw error;kv17Session=data?.session||null;window.kv32AuthChanged?.(null,kv17Session?.user?.id||null);
- kv17AuthClient.auth.onAuthStateChange((event,session)=>{const oldId=kv17Session?.user?.id;kv17Session=session;window.kv32AuthChanged?.(oldId,session?.user?.id||null);kv17AuthUI();if(event==='PASSWORD_RECOVERY'){kvSetAuthMode('register');kvRegStep(3);kv17AuthMessage('Şifre sıfırlama bağlantısı açıldı. Yeni şifreni oluştur.')}if(session?.user?.id&&(!kvCloudReady||oldId!==session.user.id)){setTimeout(()=>kvCloudPull(),0)}else if(!session)kvCloudReady=false});
+ kv17AuthClient.auth.onAuthStateChange((event,session)=>{const oldId=kv17Session?.user?.id;kv17Session=session;if(oldId!==session?.user?.id){kvCloudReady=false;kvCloudRevision=null;}window.kv32AuthChanged?.(oldId,session?.user?.id||null);kv17AuthUI();if(event==='PASSWORD_RECOVERY'){kvSetAuthMode('register');kvRegStep(3);kv17AuthMessage('Şifre sıfırlama bağlantısı açıldı. Yeni şifreni oluştur.')}if(session?.user?.id&&(!kvCloudReady||oldId!==session.user.id)){setTimeout(()=>{if(kv17Session?.user?.id===session.user.id)kvCloudPull()},0)}else if(!session){kvCloudReady=false;kvCloudRevision=null}});
  kv17AuthUI();if(kv17Session)await kvCloudPull();else kv17AuthMessage('Kayıt olmak için e-postanı doğrula veya Giriş Yap sekmesini seç.');
  }catch(err){kv17AuthMessage('Giriş servisine bağlanılamadı: '+err.message)}
 }
 async function kv17SendEmailCode(){if(kv17AuthBusy||!kv17AuthClient)return;const email=kv17ById('kv17LoginEmail').value.trim();if(!kvValidEmail(email)){kv17AuthMessage('Geçerli bir e-posta adresi yaz.');return}kv17AuthBusy=true;try{const {error}=await kv17AuthClient.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:'https://black0knight0.github.io/KimyaVerse/'}});if(error)throw error;kvRegStep(2);kv17AuthMessage('Kod gönderildi. Gelen kutunu kontrol et.');}catch(e){kv17AuthMessage('Kod gönderilemedi: '+e.message)}finally{kv17AuthBusy=false}}
-async function kv17VerifyEmailCode(){if(kv17AuthBusy||!kv17AuthClient)return;const email=kv17ById('kv17LoginEmail').value.trim(),token=kv17ById('kv17LoginCode').value.trim();if(!/^\d{6,8}$/.test(token)){kv17AuthMessage('6–8 haneli doğrulama kodunu gir.');return}kv17AuthBusy=true;try{const {data,error}=await kv17AuthClient.auth.verifyOtp({email,token,type:'email'});if(error)throw error;kv17Session=data.session;kvRegStep(3);kv17AuthUI();kv17AuthMessage('E-posta doğrulandı! Şimdi şifreni oluştur.');}catch(e){kv17AuthMessage('Kod doğrulanamadı: '+e.message)}finally{kv17AuthBusy=false}}
+async function kv17VerifyEmailCode(){if(kv17AuthBusy||!kv17AuthClient)return;const email=kv17ById('kv17LoginEmail').value.trim(),token=kv17ById('kv17LoginCode').value.trim();if(!/^\d{6}$/.test(token)){kv17AuthMessage('6 haneli doğrulama kodunu gir.');return}kv17AuthBusy=true;try{const {data,error}=await kv17AuthClient.auth.verifyOtp({email,token,type:'email'});if(error)throw error;kv17Session=data.session;kvRegStep(3);kv17AuthUI();kv17AuthMessage('E-posta doğrulandı! Şimdi şifreni oluştur.');}catch(e){kv17AuthMessage('Kod doğrulanamadı: '+e.message)}finally{kv17AuthBusy=false}}
 async function kvSavePassword(){if(!kv17Session){kv17AuthMessage('Önce e-postanı doğrula.');return}const a=kv17ById('kvNewPassword').value,b=kv17ById('kvNewPasswordAgain').value;if(a.length<8||a!==b){kv17AuthMessage('Şifreler aynı olmalı ve en az 8 karakter içermeli.');return}try{const {error}=await kv17AuthClient.auth.updateUser({password:a});if(error)throw error;kvRegStep(4);kv17AuthUI();kv17AuthMessage('Şifren kaydedildi. Profilini tamamla.')}catch(e){kv17AuthMessage('Şifre kaydedilemedi: '+e.message)}}
 async function kvSaveRegisterProfile(){if(!kv17Session)return;const first=kv17ById('kvRegFirst').value.trim(),last=kv17ById('kvRegLast').value.trim();if(!first||!last){kv17AuthMessage('Adını ve soyadını yaz.');return}try{const {error}=await kv17AuthClient.auth.updateUser({data:{first_name:first,last_name:last}});if(error)throw error;state.profile.name=first+' '+last;state.grade=+kv17ById('kvRegGrade').value;store();renderProfile();refreshCounters();await kvCloudPush();kv17AuthMessage(kvCloudReady?'Hesabın hazır! Bulut kaydı kontrol ediliyor.':'Hesabın hazır, ancak bulut bağlantısı doğrulanamadı.');}catch(e){kv17AuthMessage('Profil kaydedilemedi: '+e.message)}}
 async function kvPasswordSignIn(){if(!kv17AuthClient)return;const email=kv17ById('kvPasswordEmail').value.trim(),password=kv17ById('kvPasswordLogin').value;if(!kvValidEmail(email)||!password){kv17AuthMessage('E-posta ve şifreni yaz.');return}try{const {data,error}=await kv17AuthClient.auth.signInWithPassword({email,password});if(error)throw error;kv17Session=data.session;kv17AuthUI();await kvCloudPull();kv17AuthMessage(kvCloudReady?'Giriş başarılı! Bulut ilerlemen kontrol edildi.':'Giriş başarılı, ancak bulut ilerlemesi henüz yüklenemedi.')}catch(e){kv17AuthMessage('Giriş başarısız: '+e.message)}}
@@ -1644,7 +1644,21 @@ async function kv17SignOutEmail(){if(!kv17AuthClient)return;try{
  }catch(e){kv17AuthMessage('Çıkış yapılamadı: '+e.message)}}
 // Bulut verisi yalnızca giriş yapan kullanıcının RLS ile korunan satırında tutulur.
 // Yeni cihazda sunucudaki kayıt önceliklidir; boş bulutta ilk cihazın yerel verisi yüklenir.
-async function kvCloudPull(){if(!kv17Session?.user||!kv17AuthClient)return;kvCloudReady=false;try{const {data,error}=await kv17AuthClient.from('kv_progress').select('progress,updated_at').eq('user_id',kv17Session.user.id).maybeSingle();if(error)throw error;kvCloudRevision=data?.updated_at||null;if(data?.progress&&typeof data.progress==='object'){
+async function kvCloudPull(){
+ if(kvCloudPullInFlight)return kvCloudPullInFlight;
+ const operation=kvCloudPullOnce();
+ kvCloudPullInFlight=operation;
+ try{return await operation}finally{if(kvCloudPullInFlight===operation)kvCloudPullInFlight=null}
+}
+async function kvCloudPullOnce(){
+ if(!kv17Session?.user||!kv17AuthClient)return;
+ const userId=kv17Session.user.id;
+ kvCloudReady=false;
+ try{
+  const {data,error}=await kv17AuthClient.from('kv_progress').select('progress,updated_at').eq('user_id',userId).maybeSingle();
+  if(error)throw error;
+  if(kv17Session?.user?.id!==userId)return;
+  kvCloudRevision=data?.updated_at||null;if(data?.progress&&typeof data.progress==='object'){
  try{localStorage.setItem('kv22_backup_before_cloud',JSON.stringify({saved_at:new Date().toISOString(),data:state}))}catch(_){}
  state={...structuredClone(initial),...data.progress};state.profile={...initial.profile,...(state.profile||{})};state.settings={...initial.settings,...(state.settings||{})};state.answered??={};state.completed??={};state.badges??={};
  // Bulut verisi yalnızca bu oturumun belleğine yüklenir; misafir ilerlemesiyle karışmaz.
@@ -1671,6 +1685,7 @@ async function kvCloudPush(){
    resp=await kv17AuthClient.from('kv_progress').insert(record).select('updated_at').maybeSingle();
   }
   if(resp.error)throw resp.error;
+  if(uid!==kv17Session?.user?.id)return;
   if(!resp.data?.updated_at){
    kvCloudReady=false;
    try{localStorage.setItem('kv22_sync_conflict_backup',JSON.stringify({saved_at:new Date().toISOString(),data:snapshot}))}catch(_){}
