@@ -313,3 +313,17 @@
 #kv55TeacherLink[hidden],
 #gradeTabs button[hidden],
 #kv43LabControls button[hidden] { display: none !important; }
+
+/* KV60: keep game cards side-by-side on phones; preserve the existing cover art. */
+#games #gameCards { width:100%; min-width:0; grid-template-columns:repeat(3,minmax(0,1fr))!important; }
+#games #gameCards > #kv47Games, #games #gameCards > #kv47Games > #kv47GameGrid, #games #gameCards > #kv51ClassGames, #games #gameCards > #kv54Games { display:contents!important; }
+#games #gameCards .kv47-game-card, #games #gameCards > .card { min-width:0!important; overflow:hidden; }
+@media(max-width:1050px) { #games #gameCards { grid-template-columns:repeat(2,minmax(0,1fr))!important; } }
+@media(max-width:520px) {
+ #games #gameCards { grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:10px!important; }
+ #games #gameCards .kv47-game-card, #games #gameCards > .card { min-height:260px!important; }
+ #games #gameCards .kv47-game-card > .kv51-cover { height:108px!important; min-height:108px!important; }
+ #games #gameCards .kv47-game-card > strong { font-size:15px!important; overflow-wrap:anywhere; }
+ #games #gameCards .kv47-game-card > p { font-size:12px!important; }
+}
+@media(max-width:340px) { #games #gameCards { grid-template-columns:minmax(0,1fr)!important; } }
