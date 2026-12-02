@@ -26,33 +26,39 @@ function start(g,mode){
  const play=$("playContent"),title=$("playTitle");if(!play)return;
  if(typeof window.go==="function")window.go("play");
  if(title)title.textContent=MODES[mode][0]+" · "+g+". sınıf";
- let index=0,score=0,remaining=8,ended=false;
+ let index=0,score=0,remaining=60,ended=false,locked=false,streak=0;
  const pool=BANK[g].slice().sort(()=>Math.random()-.5);
  play.replaceChildren();
  const panel=document.createElement("section");panel.className="kv63-panel";play.append(panel);
  let timer=null;
  function draw(){
   if(ended)return;
+  locked=false;
   if(index>=pool.length){finish();return}
   const q=pool[index],options=[q[1],...q[2]].sort(()=>Math.random()-.5);
   panel.replaceChildren();
   const h=document.createElement("h2");h.textContent=MODES[mode][0]+" · "+(index+1)+"/"+pool.length;
   const p=document.createElement("p");p.textContent=q[0];
+  if(mode===2){const clock=document.createElement("p");clock.className="kv63-clock";clock.textContent="Kalan süre: "+remaining+" saniye";panel.append(clock);}
+  if(mode===3){p.textContent="Cevabı aklında tut: "+q[1];const reveal=document.createElement("button");reveal.type="button";reveal.textContent="Seçenekleri göster";reveal.onclick=()=>{reveal.remove();grid.hidden=false;p.textContent=q[0]};panel.append(reveal);grid.hidden=true;}
+  if(mode===6){p.textContent="Hatalı seçenek hangisi? "+q[0];}
   const s=document.createElement("p");s.textContent="Puan: "+score;
   const grid=document.createElement("div");grid.className="kv63-options";
+  if(mode===6){options.splice(0,options.length,...[q[1],q[2][0]].sort(()=>Math.random()-.5));}
   options.forEach(opt=>{const b=document.createElement("button");b.type="button";b.textContent=opt;b.onclick=()=>{
-    if(ended)return;
-    const correct=opt===q[1];score+=correct?10:0;
+    if(ended||locked)return;
+    locked=true;
+    const correct=mode===6?opt!==q[1]:opt===q[1];streak=correct?streak+1:0;score+=correct?(mode===4?10+Math.min(streak,5)*2:10):0;
     grid.querySelectorAll("button").forEach(x=>x.disabled=true);
     b.classList.add(correct?"kv63-correct":"kv63-wrong");
-    const msg=document.createElement("p");msg.textContent=correct?"Doğru! +10 puan":"Doğru cevap: "+q[1];panel.append(msg);
-    setTimeout(()=>{index++;draw()},650);
+    const msg=document.createElement("p");msg.textContent=correct?"Doğru!":"Doğru cevap: "+(mode===6?q[2][0]:q[1]);panel.append(msg);
+    setTimeout(()=>{if(!ended){index++;draw()}},650);
   };grid.append(b)});
   panel.append(h,s,p,grid);
  }
  function finish(){ended=true;if(timer)clearInterval(timer);panel.replaceChildren();const h=document.createElement("h2");h.textContent="Tur tamamlandı · "+score+" puan";const b=document.createElement("button");b.textContent="Tekrar oyna";b.onclick=()=>start(g,mode);panel.append(h,b);}
  draw();
- if(mode===2){timer=setInterval(()=>{if(ended){clearInterval(timer);return}remaining--;if(remaining<=0)finish()},1000*8);}
+ if(mode===2){timer=setInterval(()=>{if(ended){clearInterval(timer);return}remaining--;const clock=panel.querySelector(".kv63-clock");if(clock)clock.textContent="Kalan süre: "+remaining+" saniye";if(remaining<=0)finish()},1000);}
 }
 function mount(){
  const grid=$("gameCards");if(!grid)return;
