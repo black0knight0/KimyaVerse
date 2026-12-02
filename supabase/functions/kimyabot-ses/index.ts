@@ -1,6 +1,6 @@
 // KimyaVerse natural Turkish speech; deploy as an authenticated Supabase Edge Function.
 // Required secret: OPENAI_API_KEY (never expose it in the browser).
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.108.1";
 
 const allowedOrigin = "https://black0knight0.github.io";
 const cors = {
@@ -70,7 +70,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         response_format: "mp3",
         instructions: "Konuşma dilin Türkçe. Sıcak, genç, doğal bir öğretmen gibi konuş. Türkçe sözcükleri ve bilim terimlerini doğru telaffuz et. Akıcı, rahat tempolu, arkadaşça ama anlaşılır ol. Uzun monoton duraksamalar yapma."
       }),
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(12_000),
     });
     if (!result.ok) {
       console.error("kimyabot-ses: OpenAI speech upstream", result.status);

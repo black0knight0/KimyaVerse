@@ -51,7 +51,7 @@ function showData(target,userId){
   const d=data||{};cache.set(userId,d);fill(d);
  }).catch(()=>{if(token!==epoch)return;info.replaceChildren(elem("span","","Profil şu anda yüklenemiyor."));position(target)});
 }
-function getTarget(e){return e.target?.closest?.(".kv23-podium-slot .kv23-playername, #kv22OnlineBoard .kv22-player-link")||null;}
+function getTarget(e){return e.target?.closest?.(".kv23-podium-slot .kv23-playername[data-kv57-user-id], #kv22OnlineBoard .kv22-player-link[data-kv57-user-id]")||null;}
 function resolveId(target){
  const source=target.closest(".kv22-online-row")?.querySelector(".kv22-player-link")||target;
  if(source.dataset.kv57UserId)return source.dataset.kv57UserId;
