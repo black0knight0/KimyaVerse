@@ -13,14 +13,8 @@ const grade=()=>{try{const p=JSON.parse(localStorage.getItem('kv55_preferences_v
 const student=()=>{try{return JSON.parse(localStorage.getItem('kv55_preferences_v1')||'{}').role!=='teacher'}catch{return true}};
 const E=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n};
 const modes=[
- ['Eşleştirme Seferi','12 çift, 3 etap, hafıza ve hız','match','◈'],
- ['Kimya Yılanı','Doğru yolu seç, 12 kare ilerle','path','↗'],
- ['Laboratuvar Kasası','İpuçlarını çözerek şifreyi aç','vault','⌑'],
- ['Element Avı','Hedefleri karışık kartlarda yakala','hunt','◎'],
- ['Kimya Sıralaması','Kavramları doğru sıraya taşı','order','≡'],
- ['Kimya Hafızası','Kapalı kartları çevir, eşlerini bul','memory','▦'],
- ['Süreli Refleks','Hedefi yakala, süreye karşı yarış','reflex','◷'],
- ['Üç Can Macerası','Yanlışların can götürür, ilerle','lives','♥']
+ ['Eşleştirme Seferi','12 farklı çift, üç etap','match','◈'],
+ ['Kimya Hafızası','Kapalı kartları çevirip eşlerini bul','memory','▦']
 ];
 let session=0;
 function shell(g,m){session++;if(typeof window.go==='function')window.go('play');const root=$('playContent');if(!root)return null;root.replaceChildren();root.className='gameboard kv64-play';if($('playTitle'))$('playTitle').textContent=m[0]+' · '+g+'. sınıf';if($('playSubtitle'))$('playSubtitle').textContent=m[1];const panel=E('section',undefined,'kv64-panel');root.append(panel);return {panel,token:session}};
