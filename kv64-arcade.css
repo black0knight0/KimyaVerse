@@ -1,0 +1,20 @@
+/* KV64 arcade: consistent responsive grid and accessible play */
+#games #gameCards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+#games #gameCards #kv64Games{display:contents!important}
+#games #gameCards #kv63Games{display:none!important}
+#games #gameCards .kv64-card{min-width:0;width:100%;border:1px solid #657ca155;border-radius:19px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:9px;background:linear-gradient(145deg,#253c61,#17263e);color:#fff;cursor:pointer;min-height:210px;box-shadow:0 8px 18px #0002}
+#games #gameCards .kv64-card[hidden]{display:none!important}
+#games #gameCards .kv64-card strong{font-size:17px}
+#games #gameCards .kv64-card p{font-size:13px;opacity:.85;margin:0}
+#games #gameCards .kv64-cover{height:90px;border-radius:13px;display:grid;place-items:center;font-size:48px;background:radial-gradient(circle at 30% 25%,#63a9eb,#4a3b93 70%,#202b57)}
+.kv64-play{width:100%;max-width:900px;margin:auto}
+.kv64-panel{border:1px solid #7185a544;border-radius:20px;padding:22px;background:linear-gradient(155deg,#1a2b48,#202640);color:#fff;min-height:350px}
+.kv64-panel h2{margin:0 0 10px}.kv64-meta{opacity:.8}.kv64-progress{height:9px;background:#ffffff25;border-radius:30px;overflow:hidden;margin:14px 0 24px}.kv64-progress span{display:block;height:100%;background:#5ce4be;transition:width .25s}
+.kv64-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.kv64-btn{background:#3764aa;color:white;border:1px solid #7b9dd1;border-radius:12px;padding:13px 16px;cursor:pointer;margin:4px;font-size:15px}
+.kv64-btn.tile{margin:0;min-height:66px;background:#2d456a;font-size:17px;overflow-wrap:anywhere}
+.kv64-btn.tile.selected{outline:3px solid #ffcb68}.kv64-btn.tile.matched{background:#166c59;color:white}.kv64-btn:disabled{opacity:.65;cursor:default}
+.kv64-btn.secondary{background:#333d55}.kv64-feedback{padding:12px;border-radius:12px;background:#46516a}.kv64-feedback.good{background:#195c50}.kv64-feedback.bad{background:#6d394b}
+.kv64-track{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:22px 0}.kv64-track span{background:#364f77;padding:14px 5px;border-radius:9px;text-align:center}.kv64-track .current{background:#a47d33;color:white}.kv64-answer{display:block;min-height:35px;font-size:24px;letter-spacing:3px;margin-top:12px}.kv64-clock{font-size:25px}
+@media(max-width:850px){#games #gameCards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:440px){#games #gameCards .kv64-card{padding:9px;min-height:195px}#games #gameCards .kv64-cover{height:75px;font-size:36px}#games #gameCards .kv64-card strong{font-size:15px}.kv64-panel{padding:14px}.kv64-btn.tile{font-size:14px;padding:10px 7px}}
