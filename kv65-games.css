@@ -1,0 +1,16 @@
+/* KV65 tactile games */
+#games #gameCards #kv65Games{display:contents!important}
+#games #gameCards .kv65-card{min-width:0;min-height:210px;display:flex;flex-direction:column;gap:10px;text-align:left;color:#fff;background:linear-gradient(150deg,#253d63,#1b2347);border:1px solid #7891c077;border-radius:19px;padding:12px;cursor:pointer}
+#games #gameCards .kv65-card[hidden]{display:none!important}
+.kv65-card .kv65-cover{height:90px;border-radius:14px;background:linear-gradient(120deg,#2d8a9c,#5943a5);display:grid;place-items:center;font-size:44px}
+.kv65-card strong{font-size:17px}.kv65-card p{font-size:13px;opacity:.85;margin:0}
+.kv65-panel{padding:22px;border-radius:20px;background:#172746;color:#f7faff;min-height:350px}
+.kv65-meta{opacity:.8}.kv65-bar{height:9px;background:#ffffff26;border-radius:20px;overflow:hidden;margin:16px 0 22px}.kv65-bar span{display:block;height:100%;background:#6bd7c3}
+.kv65-btn{background:#375c9d;border:1px solid #7698ce;color:white;border-radius:11px;padding:12px 16px;margin:5px;cursor:pointer;font-size:16px}
+.kv65-btn:disabled{opacity:.45}.kv65-atom{border-radius:50%;width:190px;height:190px;margin:20px auto;background:radial-gradient(circle,#bd6cd4 0 25%,#3b63a7 26% 45%,#24365c 46%);display:flex;align-items:center;justify-content:center;text-align:center;padding:15px;font-weight:bold}
+.kv65-counter{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0}.kv65-counter strong{flex:1}
+.kv65-bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kv65-bin{min-height:90px;border:2px dashed #91d2e7}
+.kv65-drag{font-size:28px;font-weight:bold;text-align:center;background:#5d4b98;border-radius:13px;padding:25px;margin:20px auto;max-width:320px;touch-action:manipulation}
+.kv65-maze{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;max-width:380px;margin:18px auto}.kv65-maze span{aspect-ratio:1;display:grid;place-items:center;border-radius:7px;background:#385780;font-size:22px}.kv65-maze .wall{background:#0b1528;color:#4d6286}.kv65-maze .player{background:#4abbb1}.kv65-maze .goal{background:#c18b3e}.kv65-arrows{text-align:center}
+.kv65-letters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:16px 0}.kv65-letter{margin:0;padding:12px 4px}.kv65-typed{font-size:25px;letter-spacing:3px;min-height:38px;display:block}.kv65-feedback{background:#295c6d;border-radius:10px;padding:12px}
+@media(max-width:440px){.kv65-panel{padding:14px}.kv65-card .kv65-cover{height:72px}.kv65-letters{grid-template-columns:repeat(5,minmax(0,1fr))}.kv65-counter strong{font-size:13px}.kv65-btn{font-size:14px;padding:10px}}
