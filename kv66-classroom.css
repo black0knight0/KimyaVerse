@@ -1,0 +1,21 @@
+/* KV66 classroom games */
+#games .kv66-tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 20px;scrollbar-width:thin}
+#games .kv66-tabs button{white-space:nowrap;min-width:94px;padding:12px 18px;border-radius:12px;background:#26395d;border:1px solid #6479a5;color:#fff;font-weight:700;cursor:pointer}
+#games .kv66-tabs button[aria-pressed=true]{background:#7050b2;border-color:#bd9dff}
+#games #gameCards #kv66Games{display:contents!important}
+#games #gameCards .kv66-card{width:100%;min-width:0;min-height:195px;padding:12px;border-radius:18px;background:linear-gradient(145deg,#263a61,#1b2443);border:1px solid #7188b477;color:white;text-align:left;display:flex;flex-direction:column;gap:8px;cursor:pointer}
+#games #gameCards .kv66-card[hidden]{display:none!important}
+.kv66-card .kv66-cover{height:76px;display:grid;place-items:center;background:linear-gradient(120deg,#397aa6,#654d9e);font-size:38px;border-radius:12px}
+.kv66-card strong{font-size:16px}.kv66-card .kv66-topic{font-size:12px;opacity:.64;line-height:1.45;margin:0}
+.kv66-panel{background:#1b2b4a;color:#fff;border-radius:20px;padding:22px;min-height:340px}
+.kv66-hint{opacity:.78}.kv66-score{font-size:13px;opacity:.7}
+.kv66-button,.kv66-tile{padding:13px 18px;border-radius:12px;border:1px solid #85a5d2;background:#3b5e98;color:white;cursor:pointer;margin:5px;font-size:15px}
+.kv66-button:disabled,.kv66-tile:disabled{opacity:.7}
+.kv66-grid,.kv66-bingo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}.kv66-bingo{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kv66-tile{margin:0;min-height:60px;overflow-wrap:anywhere}.kv66-tile.selected{outline:2px solid #f2c365}.kv66-tile.matched{background:#217a69}
+.kv66-target{font-size:26px;font-weight:800;text-align:center;padding:26px;border-radius:15px;background:#364c7d;margin:15px 0}
+.kv66-wheel{width:180px;height:180px;margin:22px auto;display:grid;place-items:center;text-align:center;border-radius:50%;border:9px dashed #f2c46b;background:#533e89;font-weight:800;font-size:24px}
+.kv66-wheel.spinning{animation:kv66spin .7s ease-out}@keyframes kv66spin{to{transform:rotate(720deg)}}
+.kv66-input{display:block;width:100%;max-width:340px;margin:15px auto;background:#f8fbff;color:#17243a;border-radius:10px;border:1px solid #879ab7;padding:13px;font-size:19px}
+.kv66-answer{font-size:24px;letter-spacing:4px;min-height:40px}.kv66-feedback,.kv66-prompt{padding:12px;border-radius:12px;background:#2c5174}
+@media(max-width:440px){.kv66-panel{padding:14px}.kv66-card .kv66-cover{height:65px}.kv66-card strong{font-size:14px}.kv66-tile{font-size:13px;padding:9px 5px}}
