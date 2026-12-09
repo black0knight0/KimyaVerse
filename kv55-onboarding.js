@@ -217,7 +217,8 @@ function init(){
   if(event.target?.id==="profileGrade"&&prefs&&[9,10,11,12].includes(Number(event.target.value)))focusGrade(event.target.value);
  });
  window.kv67SetGrade=focusGrade;
- if(prefs)apply(prefs);
+ if(prefs&&[9,10,11,12].includes(Number(window.kv67CloudGrade)))focusGrade(window.kv67CloudGrade);
+ else if(prefs)apply(prefs);
  else intro(false);
  if(!window.kv55DynamicWatch){
   window.kv55DynamicWatch=true;

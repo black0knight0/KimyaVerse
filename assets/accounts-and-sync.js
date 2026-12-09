@@ -86,11 +86,12 @@ async function kvCloudPullOnce(){
  }else{
  // Yeni hesap için temiz ilerleme. Misafir ilerlemesi başka kullanıcıya otomatik aktarılmaz.
  state=structuredClone(initial);state.stats={score:0,stars:0,combo:0,mistakes:0,correct:0,attempts:0,today:{}};state.responses={};
+ try{const g=Number(JSON.parse(localStorage.getItem('kv55_preferences_v1')||'{}').grade);if([9,10,11,12].includes(g))state.grade=g}catch(_){}
  try{kvCounters();refreshCounters();renderProfile();renderBadges()}catch(_){}
   kvCloudReady=true;
   if(!await kvCloudPush())return;
  }
- if(kv17Session?.user?.id===userId)kvCloudReady=true;
+ if(kv17Session?.user?.id===userId){kvCloudReady=true;const g=Number(state.grade);if([9,10,11,12].includes(g)){window.kv67CloudGrade=g;window.kv67SetGrade?.(g);}}
  }catch(e){
   if(kv17Session?.user?.id!==userId)return;
   kv17AuthMessage('İlerlemen yüklenemedi. Bağlantını kontrol edip tekrar dene.');
