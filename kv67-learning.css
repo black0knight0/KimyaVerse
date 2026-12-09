@@ -32,3 +32,24 @@
 .kv67-bucket-title{display:block;width:100%;margin:0!important;text-align:left;white-space:normal!important;background:#4f4591!important}
 .kv67-empty-bucket{font-size:12px;color:#bdcbe1;opacity:.8}
 @media(max-width:480px){.kv67-pool,.kv67-bucket{padding:8px}.kv67-token{font-size:12px;padding:7px!important}.kv67-bucket-title{font-size:12px}}
+
+/* KV68 original activity artwork and responsive game boards */
+#games .kv67-card[data-kv68-mode=atom] .kv67-cover,#games .kv67-card[data-kv68-mode=periodic] .kv67-cover{background:radial-gradient(circle at 22% 20%,#3296b6,#3b4a92 76%)}
+#games .kv67-card[data-kv68-mode=memory] .kv67-cover,#games .kv67-card[data-kv68-mode=boxes] .kv67-cover{background:linear-gradient(135deg,#9654a1,#3c3b83)}
+#games .kv67-card[data-kv68-mode=anagram] .kv67-cover{background:linear-gradient(135deg,#316d9c,#5542a8)}
+.kv68-stats{padding:10px 12px;background:#263e63;border-radius:12px;color:#dfebff;font-weight:600}
+.kv68-stage{margin:12px 0}.kv68-match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.kv68-column{display:flex;flex-direction:column;gap:8px;min-width:0}
+.kv68-match-tile{width:100%;min-height:64px;margin:0!important;padding:12px!important;white-space:normal!important;overflow-wrap:anywhere;font-size:15px}
+.kv68-atom-art{display:block;width:100%;max-width:150px;height:82px;margin:auto}
+.kv68-memory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.kv68-memory-tile,.kv68-box{min-height:80px;margin:0!important;font-size:16px;padding:9px!important;background:linear-gradient(140deg,#415790,#453680)!important}
+.kv68-memory-tile.kv68-faceup{background:#2f6b8a!important}.kv68-memory-tile.kv67-correct,.kv68-box.kv67-correct{background:#246857!important;opacity:1}
+.kv68-match-tile.kv67-correct{background:#246857!important;opacity:1}
+.kv68-detail:not(:empty){background:#263d62;border:1px solid #647ead;border-radius:14px;margin-top:14px;padding:15px}
+.kv68-answer{padding:12px;background:#275b60;border-radius:12px;font-weight:600}
+.kv68-word{padding:16px;min-height:62px;text-align:center;font-size:clamp(18px,4vw,32px);font-weight:750;letter-spacing:3px;overflow-wrap:anywhere;background:#253a5e;border-radius:12px}
+.kv68-letters{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.kv68-letters button{min-width:43px;min-height:43px;margin:0!important}
+.kv68-periodic{display:grid;grid-template-columns:24px repeat(8,minmax(0,1fr));gap:5px;margin:18px 0;align-items:center;text-align:center;font-size:12px}
+.kv68-cell{margin:0!important;min-width:0;min-height:42px;padding:3px!important;font-size:16px}.kv68-cell:disabled{background:#236d73!important;opacity:1;color:white}.kv68-blank{min-height:42px}
+@media(max-width:540px){.kv68-memory{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.kv68-memory-tile,.kv68-box{font-size:12px;min-height:65px}.kv68-match{gap:6px}.kv68-match-tile{font-size:12px;padding:8px!important;min-height:65px}.kv68-periodic{grid-template-columns:18px repeat(8,minmax(0,1fr));gap:3px;font-size:10px}.kv68-cell{font-size:12px;min-height:34px}.kv68-blank{min-height:34px}}
