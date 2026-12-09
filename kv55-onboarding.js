@@ -6,7 +6,8 @@ const $=id=>document.getElementById(id);
 const e=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const saved=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(_){return null}};
 let prefs=saved();
-function save(p){prefs=p;localStorage.setItem(KEY,JSON.stringify(p));apply(p);}
+if(prefs&&prefs.role!=="student"){prefs={...prefs,role:"student"};localStorage.setItem(KEY,JSON.stringify(prefs));}
+function save(p){prefs={...p,role:"student"};localStorage.setItem(KEY,JSON.stringify(prefs));apply(prefs);document.dispatchEvent(new CustomEvent("kv67-grade",{detail:Number(prefs.grade)}));}
 function selectedGrade(){return [9,10,11,12].includes(Number(prefs?.grade))?Number(prefs.grade):9;}
 function apply(p){
  if(!p)return;
@@ -24,6 +25,7 @@ function apply(p){
    sel.dispatchEvent(new Event("change",{bubbles:true}));
   }
  });
+ const registration=$("kvRegGrade");if(registration)registration.value=String(grade);
  const labGrade=$("kv43LabControls")?.querySelector('.kv43-grades [data-grade="'+grade+'"]');
  if(p.role!=="teacher"&&labGrade?.getAttribute("aria-pressed")!=="true")labGrade?.click();
  const tab=$("gradeTabs")?.querySelector('[data-grade="'+grade+'"]');
@@ -31,6 +33,7 @@ function apply(p){
  const label=$("kv55WelcomePersonal");if(label){
   label.textContent=p.role==="teacher"?"Öğretmen çalışma alanın hazır.":grade+". sınıf kimya konuları seni bekliyor.";
  }
+ const gradeSetting=$("kv55GradeSetting");if(gradeSetting)gradeSetting.value=String(grade);
  const section=$("games");
  if(section)section.dataset.kv55Grade=String(grade);
  filterChoices();
@@ -61,15 +64,14 @@ function focusGrade(g){
 }
 function intro(edit){
  if($("kv55Overlay"))return;
- let step=-1,info={role:prefs?.role||"student",grade:prefs?.grade||9,goal:prefs?.goal||"learn",career:prefs?.career||""};
+ let step=-1,info={role:"student",grade:prefs?.grade||null,goal:prefs?.goal||"learn",career:prefs?.career||""};
  const overlay=e("div","kv55-overlay");overlay.id="kv55Overlay";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","KimyaVerse kişiselleştirme");
  const pane=e("section","kv55-pane"),progress=e("div","kv55-progress"),title=e("h2"),hint=e("p"),body=e("div","kv55-answer"),actions=e("div","kv55-actions");
  const back=e("button","kv55-light","Geri"),skip=e("button","kv55-light","Şimdilik keşfet"),next=e("button","kv55-primary","Başlayalım");
  back.type=skip.type=next.type="button";actions.append(back,skip,next);
  pane.append(e("div","kv55-brand","⚛ KimyaVerse"),progress,title,hint,body,actions);overlay.append(pane);document.body.append(overlay);
  const questions=[
-  {title:"KimyaVerse'i nasıl kullanacaksın?",hint:"Öğrenci veya öğretmen olarak devam edebilirsin.",key:"role",options:[["student","Öğrenciyim"],["teacher","Öğretmenim"]]},
-  {title:"Hangi sınıfla başlayalım?",hint:"Şimdilik o sınıfın içeriklerini görürsün. Ayarlardan değiştirebilirsin.",key:"grade",options:[[9,"9. sınıf"],[10,"10. sınıf"],[11,"11. sınıf"],[12,"12. sınıf"]]},
+  {title:"Hangi sınıfla başlayalım?",hint:"Seçtiğin sınıfın içeriklerini görürsün. Daha sonra Hesabım bölümünden değiştirebilirsin.",key:"grade",options:[[9,"9. sınıf"],[10,"10. sınıf"],[11,"11. sınıf"],[12,"12. sınıf"]]},
   {title:"Kimyada neye odaklanalım?",hint:"İçerikleri senin öğrenme amacına göre öne çıkaracağız.",key:"goal",options:[["learn","Konu öğrenmek"],["exam","Yazılılara hazırlanmak"],["play","Oyunlarla öğrenmek"],["3d","3D ve deneyler"]]},
   {title:"İleride ne olmak istiyorsun?",hint:"İstersen boş bırakabilirsin. Bu yanıt öneriler için kullanılabilir.",key:"career"}
  ];
@@ -79,9 +81,9 @@ function intro(edit){
   if(!guest)guide(info);
  }
  function render(){
-  progress.textContent=step<0?"HOŞ GELDİN":(step+1)+" / 4";
+  progress.textContent=step<0?"HOŞ GELDİN":(step+1)+" / "+questions.length;
   title.textContent=step<0?(edit?"Tercihlerini güncelle":"Kimyayı keşfet. Oyna. Öğren."):questions[step].title;
-  hint.textContent=step<0?"Mavi-mor KimyaVerse evrenini sana göre düzenleyelim. Dört kısa soru, zorunlu üyelik yok.":questions[step].hint;
+  hint.textContent=step<0?"Mavi-mor KimyaVerse evrenini sana göre düzenleyelim. Öğrencilere özel üç kısa soru; zorunlu üyelik yok.":questions[step].hint;
   body.replaceChildren();
   if(step<0){body.append(e("p","kv55-intro-note","Akademi, oyunlar, laboratuvar ve 3D keşif seninle."));}
   else{
@@ -96,13 +98,13 @@ function intro(edit){
     input.oninput=()=>info.career=input.value.trim().slice(0,80);body.append(input);
    }
   }
-  back.hidden=step<0;skip.hidden=edit||step>0;
-  next.textContent=step===-1?"Başlayalım":step===3?"Tercihleri kaydet":"Devam et";
+  back.hidden=step<0;skip.hidden=true;next.disabled=step===0&&![9,10,11,12].includes(Number(info.grade));
+  next.textContent=step===-1?"Başlayalım":step===questions.length-1?"Tercihleri kaydet":"Devam et";
  }
- next.onclick=()=>{if(step===3)finish(false);else{step++;render();}};
+ next.onclick=()=>{if(step===questions.length-1)finish(false);else{step++;render();}};
  back.onclick=()=>{step--;render();};
  skip.onclick=()=>finish(true);
- overlay.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&!edit)finish(true)});
+ 
  render();next.focus();
 }
 function guide(p){
@@ -111,7 +113,7 @@ function guide(p){
  const message=$("kv55WelcomePersonal");if(message)message.textContent=grade+". sınıf · "+text;
 }
 function settings(){
- const root=$("settings");if(!root||$("kv55Preferences"))return;
+ const root=$("account");if(!root||$("kv55Preferences"))return;
  const panel=e("div","panel kv55-settings");panel.id="kv55Preferences";
  panel.append(e("h3","","Kişiselleştirme"),e("p","","Sınıfını ve öğrenme hedefini buradan değiştirebilirsin."));
  const grade=e("select");grade.id="kv55GradeSetting";
@@ -121,7 +123,7 @@ function settings(){
  const label=e("label","","Görüntülenecek sınıf");label.append(grade);
  const edit=e("button","btn alt","Tercihleri düzenle");edit.type="button";edit.onclick=()=>intro(true);
  const status=e("p","kv55-saved","");status.id="kv55GradeSaved";
- panel.append(label,edit,status);(root.querySelector(".settinggrid")||root).prepend(panel);
+ panel.append(label,edit,status);(root.querySelector(".acctgrid")||root).after(panel);
  const profileGrade=$("profileGrade");if(profileGrade?.closest("label"))profileGrade.closest("label").hidden=true;
  const theme=$("themeSetting");if(theme){theme.value="violet";theme.dispatchEvent(new Event("change",{bubbles:true}));const setting=theme.closest("label");if(setting)setting.hidden=true;}
  const heading=root.querySelector(".sectionhead p");if(heading)heading.textContent="Öğrenme hedefini, sınıfını ve kullanım tercihlerini düzenle.";
@@ -184,7 +186,7 @@ function modelAsk(){
  b.type="button";b.id="kv55ModelAsk";
  b.onclick=()=>{
   const selected=models.querySelector("#modelTabs .sel,#modelTabs .active,#modelTabs [aria-selected=true]");
-  const label=(selected?.textContent||models.querySelector("h1")?.textContent||"3D molekül modeli").trim().slice(0,90);
+  const label=($("modelSelect")?.selectedOptions[0]?.textContent||selected?.textContent||"3D molekül modeli").trim().slice(0,90);
   if(typeof window.go==="function")window.go("bot");
   const field=$("mainAsk");if(field){field.value="Şu 3D modeli açıklayabilir misin: "+label+"? Yapısını, kullanım alanını ve önemli özelliklerini anlat.";field.focus();}
  };
@@ -204,7 +206,7 @@ function renameLeagueMenu(){
 }
 function init(){
  renameLeagueMenu();
- receiveHomework();settings();teacher();modelAsk();
+ settings();modelAsk();
  const home=$("home");
  if(home&&!$("kv55WelcomePersonal")){
   let msg=e("p","kv55-home-note");msg.id="kv55WelcomePersonal";
@@ -214,8 +216,9 @@ function init(){
  document.addEventListener("change",event=>{
   if(event.target?.id==="profileGrade"&&prefs&&[9,10,11,12].includes(Number(event.target.value)))focusGrade(event.target.value);
  });
+ window.kv67SetGrade=focusGrade;
  if(prefs)apply(prefs);
- else if(!localStorage.getItem("kv55_intro_skipped"))intro(false);
+ else intro(false);
  if(!window.kv55DynamicWatch){
   window.kv55DynamicWatch=true;
   const tabs=$("gradeTabs");if(tabs)new MutationObserver(filterChoices).observe(tabs,{childList:true});

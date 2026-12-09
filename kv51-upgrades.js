@@ -213,7 +213,7 @@
     listenVoice();
   }
   async function startInterruptMonitor(seq) {
-    if (!navigator.mediaDevices?.getUserMedia || voiceContext?.state !== "running") return;
+    if (activeInterruptMonitor || !navigator.mediaDevices?.getUserMedia || voiceContext?.state !== "running") return;
     var monitor = { frame: 0, source: null, stream: null };
     activeInterruptMonitor = monitor;
     function current() {
@@ -242,9 +242,9 @@
         var power = 0;
         for (var i = 0; i < samples.length; i++) power += samples[i] * samples[i];
         var rms = Math.sqrt(power / samples.length);
-        if (now >= warmupUntil && rms > Math.max(0.045, noiseFloor * 3.5)) {
+        if (now >= warmupUntil && rms > Math.max(0.028, noiseFloor * 2.8)) {
           if (loudSince === null) loudSince = now;
-          if (now - loudSince >= 120) {
+          if (now - loudSince >= 95) {
             interruptVoice();
             return;
           }
@@ -295,69 +295,59 @@
   }
   async function speakBotAnswer(answer) {
     if (!voiceOpen || voiceMuted) return;
-    var readable = String(answer || "").replace(/[*#_`]/g, "").trim().slice(0, 520);
+    var readable = String(answer || "").replace(/[*#_\x60]/g, "").trim();
     if (!readable) return;
-    abortVoiceRecognition();
-    stopVoiceAudio();
-    var seq = voicePlaySeq;
-    interruptedAnswer = "";
-    speaking = true;
-    playingAnswer = readable;
-    var interruptButton = $("kv51VoiceModal")?.querySelector(".kv51-interrupt");
-    if (interruptButton) interruptButton.hidden = false;
-    function current() { return seq === voicePlaySeq && voiceOpen && !voiceMuted; }
-    function finish() {
-      if (!current()) return;
-      stopVoiceAudio();
-      listenVoice();
+    abortVoiceRecognition(); stopVoiceAudio();
+    var seq=voicePlaySeq, controller=new AbortController();
+    voiceFetch=controller; speaking=true; playingAnswer=readable; interruptedAnswer="";
+    var button=$("kv51VoiceModal")?.querySelector(".kv51-interrupt"); if(button)button.hidden=false;
+    var client=typeof kv17AuthClient!=="undefined"?kv17AuthClient:null;
+    function current(){return seq===voicePlaySeq&&voiceOpen&&!voiceMuted&&!controller.signal.aborted}
+    // Short first segment reduces time to first sound; later segments are prefetched during playback.
+    var words=readable.split(/\s+/), chunks=[], part="";
+    for(var word of words){var limit=chunks.length?400:150;if(part&&(part.length+word.length+1>limit)){chunks.push(part);part=word}else part+=(part?" ":"")+word}
+    if(part)chunks.push(part);
+    async function getChunk(text){
+      var child=new AbortController(), cancel=()=>child.abort(), timer=setTimeout(cancel,10000);
+      if(controller.signal.aborted)cancel();else controller.signal.addEventListener("abort",cancel,{once:true});
+      try{
+        if(!client?.functions)throw Error("Ses bağlantısı bulunamadı");
+        var response=await client.functions.invoke("kimyabot-ses",{body:{text},signal:child.signal});
+        if(response.error)throw response.error;
+        if(!(response.data instanceof Blob)||response.data.size<100||response.data.size>10000000)throw Error("Geçersiz ses");
+        return {blob:response.data};
+      }catch(error){return {error}}finally{clearTimeout(timer);controller.signal.removeEventListener("abort",cancel)}
     }
-    function failed() {
-      if (!current()) return;
-      stopVoiceAudio();
-      listenVoice("Ses oynatılamadı. Yanıtı okuyabilir veya yeni bir soru söyleyebilirsin.");
-    }
-    var client = typeof kv17AuthClient !== "undefined" ? kv17AuthClient : null;
-    var controller = new AbortController();
-    voiceFetch = controller;
-    voiceState("Ses hazırlanıyor… İstersen Araya gir düğmesiyle hemen konuşabilirsin.");
-    var timeout = setTimeout(function () { controller.abort(); }, 7500);
-    try {
-      if (!client?.functions) throw new Error("Ses bağlantısı bulunamadı");
-      var response = await client.functions.invoke("kimyabot-ses", {
-        body: { text: readable },
-        signal: controller.signal
+    async function playChunk(blob){
+      var buffer=null;
+      if(voiceContext?.state==="running"){try{buffer=await voiceContext.decodeAudioData(await blob.arrayBuffer())}catch(_){}}
+      if(!current())return;
+      await new Promise((resolve,reject)=>{
+        var done=false;
+        function finish(error){if(done)return;done=true;controller.signal.removeEventListener("abort",cancel);if(error)reject(error);else resolve()}
+        function cancel(){finish()}
+        controller.signal.addEventListener("abort",cancel,{once:true});
+        if(buffer){
+          try{var source=voiceContext.createBufferSource();source.buffer=buffer;source.connect(voiceContext.destination);voiceBufferSource=source;source.onended=()=>{try{source.disconnect()}catch(_){}if(voiceBufferSource===source)voiceBufferSource=null;finish()};source.start();voiceState("KimyaBot konuşuyor…");return}catch(_){}
+        }
+        var url=URL.createObjectURL(blob), audio=new Audio(url);voiceAudioUrl=url;voiceAudioEl=audio;
+        audio.onended=()=>{URL.revokeObjectURL(url);if(voiceAudioUrl===url)voiceAudioUrl=null;if(voiceAudioEl===audio)voiceAudioEl=null;finish()};
+        audio.onerror=()=>finish(Error("Ses oynatılamadı"));
+        audio.play().then(()=>{if(current())voiceState("KimyaBot konuşuyor…")}).catch(finish);
       });
-      if (!current()) return;
-      if (response.error) throw response.error;
-      var blob = response.data;
-      if (!(blob instanceof Blob) || blob.size < 100 || blob.size > 10000000) throw new Error("Geçersiz ses");
-      if (voiceContext?.state === "running") {
-        try {
-          var buffer = await voiceContext.decodeAudioData(await blob.arrayBuffer());
-          if (!current()) return;
-          var source = voiceContext.createBufferSource();
-          source.buffer = buffer;
-          source.connect(voiceContext.destination);
-          voiceBufferSource = source;
-          source.onended = finish;
-          source.start();
-          showVoicePlayback(readable, seq);
-          return;
-        } catch (_) { /* Try native audio if Web Audio cannot decode the response. */ }
-      }
-      if (!current()) return;
-      voiceAudioUrl = URL.createObjectURL(new Blob([blob], { type: "audio/mpeg" }));
-      voiceAudioEl = new Audio(voiceAudioUrl);
-      voiceAudioEl.onended = finish;
-      voiceAudioEl.onerror = failed;
-      await voiceAudioEl.play();
-      if (current()) showVoicePlayback(readable, seq);
-    } catch (_) {
-      failed();
-    } finally {
-      clearTimeout(timeout);
-      if (voiceFetch === controller) voiceFetch = null;
     }
+    voiceState("Ses hazırlanıyor… Araya girmek için konuş veya düğmeye bas.");
+    startInterruptMonitor(seq);
+    try{
+      var pending=getChunk(chunks[0]);
+      for(var i=0;i<chunks.length;i++){
+        var data=await pending;if(!current())return;if(data.error)throw data.error;
+        if(i+1<chunks.length)pending=getChunk(chunks[i+1]);
+        await playChunk(data.blob);if(!current())return;
+      }
+      if(current()){stopVoiceAudio();listenVoice()}
+    }catch(_){if(current()){stopVoiceAudio();listenVoice("Ses oynatılamadı. Yanıtı okuyabilir ya da yeni bir soru sorabilirsin.")}}
+    finally{if(voiceFetch===controller)voiceFetch=null}
   }
   function openVoice() {
     createVoiceModal();
@@ -863,7 +853,7 @@
     // Replace the invalid favicon without requiring a page rebuild.
     var ico = document.querySelector('link[rel="icon"]') || document.createElement("link");
     ico.rel = "icon"; ico.type = "image/svg+xml";
-    ico.href = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#143a79"/><text x="32" y="45" font-size="45" text-anchor="middle" fill="white">⚛</text></svg>');
+    ico.href = "favicon.svg?v=67";
     if (!ico.parentNode) document.head.appendChild(ico);
     // Actual sidebar links are BUTTONS with data-side-page, not #hash anchors.
     // Close the active PhET experiment through its own working Back handler.
@@ -903,7 +893,7 @@
     }
     if (!document.querySelector("script[data-kv53-game-art]")) { var artScript=document.createElement("script"); artScript.src="kv53-game-art.js"; artScript.dataset.kv53GameArt="true"; document.body.appendChild(artScript); }
     if (!document.querySelector("script[data-kv54-grade-games]")) { var gradeScript=document.createElement("script"); gradeScript.src="kv54-grade-games.js"; gradeScript.dataset.kv54GradeGames="true"; document.body.appendChild(gradeScript); }
-    if (!document.querySelector("script[data-kv55-onboarding]")) { var onboardingScript=document.createElement("script"); onboardingScript.src="kv55-onboarding.js?v=60"; onboardingScript.dataset.kv55Onboarding="true"; document.body.appendChild(onboardingScript); }
+    if (!document.querySelector("script[data-kv55-onboarding]")) { var onboardingScript=document.createElement("script"); onboardingScript.src="kv55-onboarding.js?v=67"; onboardingScript.dataset.kv55Onboarding="true"; document.body.appendChild(onboardingScript); }
     if (!document.querySelector("script[data-kv57-hover]")) { var tooltipScript=document.createElement("script"); tooltipScript.src="kv57-league-hover.js?v=60"; tooltipScript.dataset.kv57Hover="true"; document.body.appendChild(tooltipScript); }
     var periodic=$("periodic");if(periodic)periodic.style.minHeight="calc(100vh - 240px)";
     window.addEventListener("pagehide",function(){closeVoice();stopDictation();if(currentImage&&currentImage.url)URL.revokeObjectURL(currentImage.url);});
