@@ -42,12 +42,26 @@ function game(g,item){
    prompt.textContent=title==='pH Merdiveni'?'En düşük pH değerinden en yükseğe sırala.':title==='Karbon Zinciri'?'Karbon sayısını küçükten büyüğe sırala.':title==='Orbital Sıralama'?'Düşük enerjiden yüksek enerjiye doldurma sırasını seç.':'İşlem adımlarını sırala.';
    function draw(){board.replaceChildren();chosen.replaceChildren();deck.forEach((x,i)=>{if(used.has(i))return;board.append(button(x,()=>{used.add(i);selected.push(i);draw()}))});selected.forEach((i,k)=>chosen.append(button((k+1)+'. '+deck[i],()=>{used.delete(i);selected.splice(k,1);draw()})));const check=button('Kontrol et',()=>{if(selected.every((i,k)=>deck[i]===order[k])){score=order.length*10;end()}else feedback.textContent='Sıra henüz doğru değil. Seçtiğin karta dokunarak geri alabilirsin.'},'btn');check.disabled=selected.length!==order.length;board.append(check,button('İpucu',()=>{let k=selected.findIndex((i,j)=>deck[i]!==order[j]);if(k<0)k=Math.min(selected.length,order.length-1);feedback.textContent=(k+1)+'. adım: '+order[k]}))}draw();return;
  }
- const labels=[...new Set(raw.map(x=>x[1]))];let choice=null;
- function draw(){if(idx>=deck.length)return end();choice=null;info.textContent=(idx+1)+' / '+deck.length+' · '+score+' puan';prompt.textContent=deck[idx][0];feedback.textContent='';board.replaceChildren();let locked=false;
-  const options=shuffle(labels).map(label=>button(label,e=>{if(locked)return;choice=label;options.forEach(b=>b.classList.toggle('kv67-picked',b===e.currentTarget));check.disabled=false}));
-  const check=button('Kontrol et',()=>{if(locked||choice===null)return;locked=true;const correct=choice===deck[idx][1];if(correct)score+=10;feedback.textContent=correct?'Doğru!':'Doğru grup: '+deck[idx][1];options.forEach(b=>b.disabled=true);check.disabled=true;hint.disabled=true;board.append(button('Sonraki',()=>{idx++;draw()},'btn'))},'btn');check.disabled=true;
-  const hint=button('İpucu',()=>feedback.textContent='Doğru grup şu harfle başlıyor: '+deck[idx][1][0]);board.append(...options,check,hint);
- }draw();
+ const labels=[...new Set(raw.map(x=>x[1]))],placed=new Map();let picked=null,checked=false,finished=false;
+ info.textContent='Kartlara dokun ve uygun grubu seç. Bilgisayarda kartları sürükleyebilirsin.';
+ prompt.textContent='Tüm kartları doğru gruplara yerleştir!';
+ const controls=E('div',undefined,'kv67-sort-row'),counter=E('p');panel.insertBefore(counter,chosen);panel.insertBefore(controls,feedback);
+ chosen.className='kv67-pool';board.className='kv67-buckets';
+ function assign(i,label){if(finished||!Number.isInteger(i)||i<0||i>=deck.length)return;if(label===null)placed.delete(i);else if(labels.includes(label))placed.set(i,label);picked=null;checked=false;feedback.textContent='';draw()}
+ function tile(i){const b=button(deck[i][0],()=>{picked=picked===i?null:i;draw()},'btn alt kv67-token');b.draggable=!finished;b.disabled=finished;b.setAttribute('aria-pressed',String(picked===i));b.classList.toggle('kv67-picked',picked===i);
+ b.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move'});
+ if(checked&&placed.has(i))b.classList.add(placed.get(i)===deck[i][1]?'kv67-correct':'kv67-wrong');return b}
+ function target(node,label){node.addEventListener('dragover',e=>{if(!finished){e.preventDefault();e.dataTransfer.dropEffect='move'}});node.addEventListener('drop',e=>{e.preventDefault();const value=e.dataTransfer.getData('text/plain');if(/^\d+$/.test(value))assign(Number(value),label)})}
+ const verify=button('Grupları kontrol et',()=>{if(finished||placed.size!==deck.length)return;checked=true;const correct=deck.filter((x,i)=>placed.get(i)===x[1]).length;score=correct*10;if(correct===deck.length){finished=true;feedback.textContent='Harika! Bütün kartlar doğru. '+score+' alıştırma puanı kazandın.';prompt.textContent='Etkinlik tamamlandı!'}else feedback.textContent=correct+' / '+deck.length+' doğru. Kırmızı çerçeveli kartları doğru gruba taşı ve tekrar kontrol et.';draw()},'btn');
+ const hint=button('İpucu',()=>{const i=picked??deck.findIndex((x,k)=>placed.get(k)!==x[1]);if(i>=0)feedback.textContent='İpucu: '+deck[i][0]+' → '+deck[i][1]});
+ const clear=button('Kartları geri al',()=>{if(finished)return;placed.clear();picked=null;checked=false;feedback.textContent='';draw()});
+ controls.append(verify,hint,clear);
+ function draw(){counter.textContent=placed.size+' / '+deck.length+' kart yerleştirildi';chosen.replaceChildren(E('strong','Yerleştirilecek kartlar'));
+  const unassigned=E('div',undefined,'kv67-pool-tiles');deck.forEach((_,i)=>{if(!placed.has(i))unassigned.append(tile(i))});chosen.append(unassigned);
+  if(!finished){const giveBack=button('Seçili kartı buraya geri al',()=>{if(picked!==null)assign(picked,null)});giveBack.disabled=picked===null||!placed.has(picked);chosen.append(giveBack)}
+  board.replaceChildren();for(const label of labels){const bucket=E('section',undefined,'kv67-bucket'),select=button(label,()=>{if(picked===null){feedback.textContent='Önce bir kart seç.';return}assign(picked,label)},'btn kv67-bucket-title');select.disabled=finished;bucket.append(select);const inside=E('div',undefined,'kv67-pool-tiles');for(const [i,l] of placed)if(l===label)inside.append(tile(i));if(!inside.childElementCount)inside.append(E('span','Kartları buraya bırak','kv67-empty-bucket'));bucket.append(inside);target(bucket,label);board.append(bucket)}verify.disabled=finished||placed.size!==deck.length;hint.disabled=finished;clear.disabled=finished;
+ }
+ target(chosen,null);draw();
 }
 function addGames(){const root=$('gameCards');if(!root)return;let wrap=$('kv67Games');if(!wrap){wrap=E('div');wrap.id='kv67Games';root.append(wrap);for(const g of [9,10,11,12])for(const item of groups[g]){const b=button('',()=>game(g,item),'kv67-card');b.dataset.kv67Grade=g;b.append(E('div',item[2],'kv67-cover'),E('small',g+'. SINIF · ETKİNLİK'),E('strong',item[0]),E('p',item[1]));wrap.append(b)}}
  const g=grade();root.querySelectorAll('[data-kv67-grade]').forEach(n=>n.hidden=Number(n.dataset.kv67Grade)!==g);
