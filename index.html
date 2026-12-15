@@ -42,7 +42,7 @@
     <a class="kv17-resource" target="_blank" rel="noopener noreferrer" href="https://ogmmateryal.eba.gov.tr/panel/upload/files/k24aey0yt4l.pdf"><span class="kv17-pdf-icon">04</span><span><strong>9. sınıf · 2. dönem 2. yazılı</strong><small>Resmî OGM kimya çalışma PDF'si</small></span><span>↗</span></a>
   </div><div class="kv17-other-classes">10–12. sınıftaysan <a href="https://ogmmateryal.eba.gov.tr/yaziliya-hazirlaniyorum" target="_blank" rel="noopener noreferrer">OGM'de sınıf ve ders seçerek diğer yazılı kaynaklarını incele ↗</a></div>
 </div></section>
-<section class="page" id="games"><div class="sectionhead"><div><h1>Oyun Merkezi</h1><p>Sınıfına özel etkileşimli oyunlar, eşleştirmeler, gruplama ve sınıf yarışmaları.</p></div><span class="pill" id="gamesLevel">9. Sınıf</span></div><div class="cards" id="gameCards"></div></section>
+<section class="page" id="games"><div class="sectionhead"><div><h1>Oyun Merkezi</h1><p>Sınıfına özel etkileşimli oyunlar, eşleştirmeler, gruplama ve sınıf yarışmaları.</p></div><span class="pill" id="gamesLevel">9. Sınıf</span></div><div class="cards" id="gameCards" hidden aria-hidden="true" style="display:none!important"></div><div id="kv75Catalog" class="kv75-grid" aria-label="Sınıfına özel oyunlar"></div></section>
 <section class="page" id="play"><div class="sectionhead"><div><h1 id="playTitle">Oyun</h1><p id="playSubtitle">Seçtiğin oyun burada açılır.</p></div><button class="btn alt" id="playBack" type="button" data-target="games" onclick="go(this.dataset.target)">← Oyunlara dön</button></div><div id="playContent" class="gameboard"></div></section>
 <section class="page" id="lab"><div class="sectionhead"><div><h1>Akıllı Laboratuvar</h1><p>Deney seç, araçları kullan, malzeme ekle ve sonucu gözlemle.</p></div><span class="pill">8 etkileşimli deney</span></div><div class="cards" id="labCards"></div><div id="labSelectionHint" class="panel" style="margin-top:18px"><h3>Bir deney seç</h3><p>Yukarıdaki deneylerden birine tıkla; çalışma masası burada açılacak. pH deneyi akıllı arama ve prob sistemiyle korunuyor.</p></div><div id="labWorkspace" class="hidden" style="margin-top:20px"></div></section>
 <section class="page" id="models"><div class="sectionhead"><div><h1>3D Keşif Stüdyosu</h1><p>Atom, molekül, kristal, s/p/d/f orbitalleri. Sürükleyip döndür, yakınlaş.</p></div><span class="pill">Döndürülebilir öğretici 3B gösterimler</span></div><section id="kv18AtomHistory"></section><div class="tabs" id="modelTabs"></div><div class="grid2" style="grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr)"><div class="modelview" id="kv22ModelStage"><div class="kv22-model-mode"><label><input id="kv22Academic" type="checkbox"> Akademik Mod</label><label><input id="kv22Labels" type="checkbox" checked> Etiketler</label></div><canvas id="modelCanvas" aria-label="Üç boyutlu döndürülebilir molekül modeli"></canvas><div class="modeloverlay" id="kv22ModelOverlay">Sürükle: döndür · Kaydır: yakınlaştır · Eğitimsel 3D model</div></div><div class="panel modelcontrols"><label>Model seç<select id="modelSelect"></select></label><h2 id="modelName">Su</h2><p id="modelInfo"></p><div id="kv18AtomInfo" role="note"></div><div class="actionrow"><button class="btn small" id="spinToggle">⏸ Dönüşü durdur</button><button class="btn alt small" id="resetModel">↺ Sıfırla</button></div><label style="margin-top:22px">Yakınlaştır<input type="range" id="modelZoom" min="65" max="250" value="142"></label><label style="margin-top:12px">Görsel kalite<select id="kv22Quality"><option value="high">Yüksek</option><option value="low">Performans</option></select></label><div class="readout" id="kv22ModelFacts">Model bilgileri</div><p class="small">Döndürebileceğin ve yakınlaştırabileceğin etkileşimli 3B model.</p></div></div></section>
@@ -1145,12 +1145,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  else init();
 })();
 </script>
-<script id="kv50-arcade" src="assets/kv50-arcade.js"></script>
+<script id="kv50-arcade" src="assets/kv50-arcade.js?v=75"></script>
 <link rel="stylesheet" href="kv51-ui.css?v=64">
-<script src="kv51-upgrades.js?v=70"></script>
-<script src="kv64-arcade.js?v=3"></script>
-<script src="kv65-games.js?v=3"></script>
-<script src="kv66-classroom.js?v=4"></script>
-<link rel="stylesheet" href="kv67-learning.css?v=74">
-<script src="kv67-learning.js?v=74"></script>
+<script src="kv51-upgrades.js?v=75"></script>
+
+
+
+<link rel="stylesheet" href="kv67-learning.css?v=75">
+<script src="kv67-learning.js?v=75"></script>
 </body></html>

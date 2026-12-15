@@ -181,3 +181,34 @@
 .kv74-practice-card svg{width:100%;height:auto;border-radius:7px}.kv74-practice-card small{color:#d3dff5}
 @media(max-width:540px){.kv74-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.kv74-practice-grid{gap:6px}.kv74-practice-card{font-size:11px;padding:5px}.kv74-scene{padding:10px}.kv74-options{gap:8px}.kv74-answer{font-size:13px!important;padding:9px!important}}
 @media(prefers-reduced-motion:reduce){.kv74-balloon .kv74-answer{animation:none}}
+
+/* V75: one isolated catalogue, one card design, two columns on phones. */
+#games > :not(.sectionhead):not(#kv70CatalogBar):not(#kv75Catalog){display:none!important}
+#games #gameCards,#games #kv47Games,#games .kv51-class-filter,#games #kv66GradeTabs,#games .kv71-grades{display:none!important}
+#games #kv75Catalog,.kv74-practice-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+#games #kv75Catalog > .kv75-card[hidden],.kv75-card[hidden]{display:none!important}
+.kv75-card{appearance:none;display:flex!important;flex-direction:column;align-items:stretch;gap:0;min-width:0;width:100%;padding:0!important;margin:0!important;overflow:hidden;border-radius:18px!important;border:1px solid #788fbe!important;background:#203454!important;color:#f3f6ff!important;text-align:left;box-shadow:0 4px 0 #0c1730,0 8px 18px #0002;cursor:pointer;font:inherit;transition:transform .16s,border-color .16s}
+.kv75-card:hover{border-color:#b5b8f4!important;transform:translateY(-2px)}
+.kv75-card:focus-visible{outline:3px solid #d6c6ff;outline-offset:2px}
+.kv75-art{display:block;aspect-ratio:16/8;width:100%;overflow:hidden;background:#e5dcff}
+.kv75-art svg{display:block;width:100%;height:100%;object-fit:cover}
+.kv75-body{display:flex;flex-direction:column;gap:6px;padding:13px;flex:1;min-width:0}
+.kv75-body small{color:#b9cbe9!important;font-size:10px;font-weight:650;line-height:1.35;letter-spacing:.15px}
+.kv75-body strong{font-size:16px;line-height:1.3;color:#fff!important;overflow-wrap:anywhere}
+.kv75-body p{font-size:12px;line-height:1.35;color:#c3d2e8!important;margin:0!important;overflow-wrap:anywhere}
+.kv75-start{margin-top:auto;padding-top:5px;font-size:12px;font-weight:700;color:#b9e1ff}
+#games #kv70CatalogBar{margin:10px 0 16px}
+#play .kv50-stage,#play .kv67-game-panel{border:1px solid #8498c0;border-radius:20px;background:linear-gradient(150deg,#2d416c,#202e50);color:#f5f7ff}
+#play .kv50-game-visual{border:1px solid #a7b9e5;border-radius:17px;background:linear-gradient(135deg,#dfe8fc,#f3e2f5);color:#263b58}
+#play .kv50-target,#play .kv50-range-value,#play .kv50-reagent strong{color:#293d5e!important}
+#play .kv50-reagent,#play .kv50-control-row>div,#play .kv50-range-wrap{border-radius:13px}
+#play .kv50-sort-card{background:#f1d9ad!important;color:#4d3c29!important;border:2px solid #fff5}
+#play .kv50-sort-bins button{background:#497cb4!important;border-radius:11px!important;color:#fff!important}
+#play .kv50-stepper button,#play .kv50-control-row button{background:#667ab6!important;border-color:#d8e3ff!important;color:#fff!important}
+#play .kv50-particles{background:#c9d8fa!important;border-radius:14px}
+#play .kv50-particles i{background:#8a74c7!important;box-shadow:inset 0 2px 2px #fff9}
+#play .kv50-game-message.correct{border-color:#72c8ab;color:#c0f8de}
+#play .kv50-game-message.wrong{border-color:#e39a9a;color:#ffd8d8}
+@media(min-width:1100px){#games #kv75Catalog,.kv74-practice-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){#games #kv75Catalog,.kv74-practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.kv75-card{border-radius:14px!important}.kv75-body{padding:10px;gap:5px}.kv75-body strong{font-size:14px}.kv75-body p{font-size:12px}.kv75-body small{font-size:9px}.kv75-art{aspect-ratio:16/9}.kv75-start{font-size:12px}.kv75-card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.kv75-card{transition:none}}
