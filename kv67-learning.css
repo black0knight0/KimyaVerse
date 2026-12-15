@@ -85,3 +85,19 @@
 .kv70-show{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}.kv70-show button{min-height:72px;margin:0!important;background:linear-gradient(140deg,#4b548d,#34436c)!important}
 .kv70-power{display:flex;justify-content:center;gap:8px;margin:12px}.kv70-power span{width:26px;height:15px;border-radius:4px;background:#78e7b0;border:1px solid #acecca}.kv70-power span.empty{background:#4c536b;border-color:#6c7894}.kv70-belt{height:95px;display:grid;place-items:center;background:repeating-linear-gradient(90deg,#263f64 0 18px,#38547e 18px 25px);border-radius:13px;overflow:hidden}.kv70-belt strong{background:#c6e7f6;color:#203950;padding:15px;border-radius:9px;animation:kv70belt 6s linear forwards}@keyframes kv70belt{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media(max-width:1050px){#games.page.active #gameCards.cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:540px){#games.page.active #gameCards.cards{gap:9px!important}.kv70-card-body{padding:9px}#games .kv70-card-body strong{font-size:13px}#games .kv70-card-body p{font-size:11px}.kv70-catalogbar{padding:11px}.kv70-filters button{font-size:11px;padding:8px!important}.kv70-hole{min-height:101px}.kv70-moles{gap:4px;padding:7px}.kv70-mole{font-size:10px;padding:5px}.kv70-balloon{font-size:11px;min-height:84px}.kv70-maze{gap:2px;padding:5px}.kv70-show button{font-size:12px}.kv70-flash{min-height:160px}}@media(max-width:310px){#games.page.active #gameCards.cards{grid-template-columns:1fr!important}}@media(prefers-reduced-motion:reduce){.kv70-mole,.kv70-balloon,.kv70-belt strong{animation:none}}
+
+/* KV71 — coordinated pastel arcade, three cards per row */
+#games.page.active #gameCards.cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#games #gameCards .kv70-card{overflow:hidden;background:linear-gradient(155deg,#293d65,#222c50)!important;border-color:#a6a4df77}
+.kv70-card-art{aspect-ratio:4/3;background:#ded9fa}
+.kv70-art{object-fit:cover}
+.kv70-card-body{padding:12px}
+.kv71-grades button{flex:1;min-width:0}
+.kv70-moles{background:linear-gradient(#d8f3e8,#a9d8b7);border:2px solid #b9e9d0}
+.kv70-hole:before{background:#73947c}
+.kv70-mole{background:#ffe5cc;border-color:#b68c78;color:#40354c}
+.kv68-match-tile:not(.kv67-correct):not(.kv67-picked),.kv68-box:not(.kv67-correct){background:linear-gradient(145deg,#dcd3ff,#b7c8fa)!important;color:#25345c!important;border-color:#f0eaff!important;border-radius:13px!important}
+.kv68-column:nth-child(2) .kv68-match-tile:not(.kv67-correct):not(.kv67-picked){background:linear-gradient(145deg,#c9f3e4,#a5dce8)!important}
+.kv68-box:nth-child(3n+2):not(.kv67-correct){background:linear-gradient(145deg,#ffe5ce,#f7bfc5)!important}
+.kv68-box:nth-child(3n):not(.kv67-correct){background:linear-gradient(145deg,#d0f2e6,#9ed9d4)!important}
+@media(max-width:540px){#games.page.active #gameCards.cards{gap:7px!important}.kv70-card-body{padding:6px;gap:4px}#games .kv70-card-body strong{font-size:11px;overflow-wrap:anywhere}#games .kv70-card-body small{font-size:8px;letter-spacing:0}#games .kv70-card-body p{font-size:10px;overflow-wrap:anywhere}.kv70-start{font-size:10px}.kv71-grades button{font-size:10px;padding:7px 3px!important}}
