@@ -420,6 +420,14 @@ helix:['İki zincirin birbirinin etrafında sarılışını gözle.','Yapının 
 '4f':['Karmaşık olasılık dağılımını döndür.','Neden elektron yörüngesi olarak düşünmemelisin?','Orbital, elektronun bulunma olasılığını gösterir; sabit yol değildir.']
 };
 function modelTask(){const root=$('models'),sel=$('modelSelect');if(!root||!sel)return;let panel=$('kv67Mission');if(!panel){panel=E('section',undefined,'kv67-mission');panel.id='kv67Mission';(root.querySelector('.modelcontrols')||root).append(panel)}const id=sel.value;if(panel.dataset.model===id)return;panel.dataset.model=id;panel.replaceChildren();let data=missions[id];if(!data&&/^atom\d+$/.test(id)){const n=Number(id.slice(4));data=['Çekirdek ve elektron katmanlarını döndürerek incele.','Bu nötr atomda kaç proton ve elektron vardır?',n+' proton ve '+n+' elektron.']}if(!data)data=['Modeli döndür ve özelliklerini incele.','Bu model atom yapısını hangi açıdan açıklıyor?',$('modelInfo')?.textContent||'Modelin açıklamasıyla kendi gözlemini karşılaştır.'];const status=E('p');status.setAttribute('role','status');panel.append(E('h3','3D Keşif Görevi'),E('p',data[0]),E('p',data[1]),button('Yanıtı göster',()=>status.textContent=data[2]),button('Görevi tamamladım',()=>{status.textContent='Görev tamamlandı! '+data[2];try{const done=JSON.parse(localStorage.getItem('kv67_model_done')||'[]');if(!done.includes(id)){done.push(id);localStorage.setItem('kv67_model_done',JSON.stringify(done))}}catch(_){}}),status)}
+
+function addLeaguePractice(){
+ const panel=$('kv22Panel-lig');if(!panel)return;
+ let section=$('kv74LeaguePractice');if(!section){section=E('details',undefined,'kv74-practice');section.id='kv74LeaguePractice';section.append(E('summary','Antrenman oyunları · tüm oyunları aç'),E('p','Sınıfına ait oyunlarla antrenman yap. Bunların yerel puanları haftalık lig XP’sine eklenmez.'));const grid=E('div',undefined,'kv74-practice-grid');grid.id='kv74PracticeGrid';section.append(grid);panel.append(section)}
+ const level=Number($('kv22OnlineGrade')?.value)||grade(),grid=$('kv74PracticeGrid');if(!kv72Catalog[level]||!grid||grid.dataset.grade===String(level))return;grid.dataset.grade=String(level);grid.replaceChildren();
+ for(const title of kv72Catalog[level]){const item=groups[level].find(x=>x[0]===title);if(!item)continue;const mode=item[4]||(typeof item[3]?.[0]==='string'?'sort':'group');const b=button('',()=>{game(level,item);const root=$('playContent');if(root&&!$('kv74BackLeague')){const back=button('← Lige dön',()=>{stopArcade();window.go?.('kv22');$('kv22Tab-lig')?.click()},'btn alt');back.id='kv74BackLeague';root.before(back)}},'kv74-practice-card');b.append(coverArt(title==='Molekül Kutbu Atölyesi'?'polar':mode,item[2],level),E('strong',title),E('small',item[1]));grid.append(b)}
+}
+
 function sync(){
  if(!$('play')?.classList.contains('active'))stopArcade();
  const g=grade(),label=$('gamesLevel');if(label)label.textContent=g+'. Sınıf';
@@ -428,7 +436,7 @@ function sync(){
  const lab=$('kv43LabControls')?.querySelector('.kv43-grades [data-grade="'+g+'"]');if(lab&&lab.getAttribute('aria-pressed')!=='true')lab.click();
  const reg=$('kvRegGrade');if(reg){reg.value=String(g);for(const option of reg.options){option.hidden=option.value!==String(g);option.disabled=option.value!==String(g)}}
  for(const id of ['kv55TeacherPanel','kv55TeacherLink'])if($(id))$(id).hidden=true;
- addGames();labGuide();modelTask();
+ addGames();addLeaguePractice();labGuide();modelTask();if(!$('play')?.classList.contains('active'))$('kv74BackLeague')?.remove();
 }
 let scheduled=false;function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;sync()})}
 function init(){kv72InstallSound();const grid=$('gameCards'),stage=$('kv43LabStage'),models=$('modelSelect');if(grid)new MutationObserver(schedule).observe(grid,{childList:true,subtree:true});if(stage)new MutationObserver(schedule).observe(stage,{childList:true,subtree:true});if(models)new MutationObserver(schedule).observe(models,{childList:true});document.addEventListener('kv67-grade',()=>{catalogFilter='all';catalogQuery='';const input=$('kv70CatalogBar')?.querySelector('input');if(input)input.value='';schedule()});const play=$('play');if(play)new MutationObserver(()=>{if(!play.classList.contains('active'))stopArcade()}).observe(play,{attributes:true,attributeFilter:['class']});window.addEventListener('pagehide',stopArcade);document.addEventListener('change',schedule);document.addEventListener('click',e=>{if(e.target.closest('[data-page],[data-side-page],[data-feature],[data-modeltab]'))schedule()});setTimeout(sync,1400);setTimeout(sync,2600);sync()}
