@@ -28,3 +28,15 @@
 .kv76-canvas{width:100%;height:auto;border-radius:14px;border:1px solid #7188b5;display:block;touch-action:none}
 @media(max-width:700px){.kv76-workbench{grid-template-columns:minmax(0,1fr)}.kv76-glass svg{max-height:440px}.kv76-nav .kv76-btn{flex:1;font-size:11px;padding:8px}.kv76-root{padding:10px}.kv76-periodic{gap:1px;grid-template-rows:repeat(9,28px)}.kv76-element{border-radius:2px;font-size:8px}.kv76-element small{font-size:6px}.kv76-mark{display:none}}
 @media(prefers-reduced-motion:reduce){.kv76-bubble,.kv76-glass.mix #kv76surface{animation:none}.kv76-glass #kv76liquid,.kv76-glass #kv76surface{transition:none}}
+
+.kv76-shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;border-bottom:5px solid #8795ad;background:#293950;border-radius:10px}
+.kv76-bench{min-height:220px;padding:20px 12px 30px;display:flex;flex-wrap:wrap;align-items:end;justify-content:center;gap:9px;background:linear-gradient(#d7e1ef 0 76%,#8c9cb5 76% 80%,#64748b 80%);border:1px solid #9eafc9;border-radius:12px;margin:14px 0}
+.kv76-bench>p{color:#40546e!important;align-self:center}
+.kv76-tool{background:#ffffff10;border:1px solid #b2c1d066;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:8px;padding:9px 4px;min-width:0;color:#eef3ff;font-size:11px;cursor:pointer}
+.kv76-bench .kv76-tool{color:#1d3452;border-color:#829ab6;background:#e8f2fb66;min-width:76px}
+.kv76-tool-art{display:block;width:40px;height:58px;position:relative;background:linear-gradient(90deg,#b5c8dd90,#fff9 20%,#b7d4e755 55%,#6d8ba080);border:2px solid #a9c1d6;border-radius:3px 3px 12px 12px;box-shadow:inset 3px 0 #ffffff70,2px 4px 4px #263d4c30}
+.kv76-tool-art[data-tool="Su şişesi"],.kv76-tool-art[data-tool="Tuz şişesi"]{height:48px;width:32px;border-radius:8px 8px 6px 6px;background:linear-gradient(90deg,#8eaccb,#e6f3ff,#8fb1c9);margin-top:9px}
+.kv76-tool-art[data-tool$="şişesi"]:before{content:"";position:absolute;top:-10px;left:7px;width:14px;height:10px;background:#7189b0;border-radius:3px}.kv76-tool-art[data-tool$="şişesi"]:after{content:"";position:absolute;top:18px;left:2px;right:2px;height:14px;background:#f7f3e8;border-radius:2px}
+.kv76-tool-art[data-tool="Cam baget"]{width:7px;height:65px;border-radius:8px;transform:rotate(20deg)}.kv76-tool-art[data-tool="Mezür"]{width:18px;height:69px;border-radius:4px;background:repeating-linear-gradient(0deg,transparent 0 7px,#506e8f80 7px 8px),linear-gradient(90deg,#a7bbce,#f3f9ff,#86a5c5)}
+.kv76-tool-art[data-tool="Huni"]{clip-path:polygon(0 0,100% 0,57% 57%,57% 100%,43% 100%,43% 57%);width:54px;border-radius:0}.kv76-tool-art[data-tool="Filtre kâğıdı"]{width:45px;height:45px;border-radius:50%;background:#f1e9ce;border-color:#d5cbb4}.kv76-tool-art[data-tool="Erlen"]{clip-path:polygon(35% 0,65% 0,65% 25%,100% 100%,0 100%,35% 25%);width:53px}
+@media(max-width:700px){.kv76-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}}
