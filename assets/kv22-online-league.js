@@ -75,13 +75,21 @@ r.append(link,E('strong','',String(item.points||0)+' XP'));board.append(r)}
 const note=E('p','kv22-online-note','Her pazartesi 00.00 (Türkiye): yeni hafta başlar. Geçen haftanın ilk 3 oyuncusu altın, gümüş ve bronz kupa kazanır. Ödüller sonraki ilk lig sorgusunda sunucuda kesinleşir.');board.append(note);
 }catch(e){needsRefresh=true;statusMessage(explainError(e),'error');board.append(E('p','kv22-online-note','Kişisel lig bu bağlantıdan bağımsız çalışmaya devam eder.'))}
 finally{busy=false;if(button)button.disabled=false}}
+const leagueModes=[['cards','Renkli Kartlar','🃏'],['mole','Köstebek Vurmaca','●'],['balloon','Balon Patlat','◉'],['show','Bilgi Yarışması','★']];
+let leagueMode='cards',modePicker=null;
+function modeButtons(){
+ const el=E('div','kv74-mode-grid');for(const [id,title,art] of leagueModes){const btn=control('',()=>{if(busy)return;leagueMode=id;paintModes();if(current?.status==='ready'&&current.token)displayChallenge(current)},true);btn.dataset.mode=id;btn.classList.add('kv74-mode');btn.append(E('span','kv74-mode-art',art),E('strong','',title));el.append(btn)}modePicker=el;paintModes();return el
+}
+function paintModes(){modePicker?.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===leagueMode)))}
 function displayChallenge(c){current=c;clear(question);
 if(c.status==='limit'){question.append(E('p','kv22-online-note','Sunucunun eski sürümü günlük sınır uyguluyor.'));return}
 if(c.status==='empty'){question.append(E('p','kv22-online-note','Bu sınıfta bugünkü soru havuzunu tamamladın. Yarın yeni tur açılır.'));return}
 if(c.status!=='ready'||!Array.isArray(c.choices)||!c.token){question.append(E('p','kv22-online-note','Yeni lig sorusu şu anda oluşturulamadı.'));return}
-question.append(E('div','kv22-online-topic',c.topic||'Lig sorusu'),E('h3','',c.question));
-const choices=E('div','kv22-online-choices');c.choices.forEach((opt,i)=>choices.append(control(`${String.fromCharCode(65+i)}) ${opt}`,()=>submit(i),true)));question.append(choices);
-question.append(E('p','kv22-online-note','Bu soruyu bugün bir kez yanıtlayabilirsin. Doğru +10 XP, yanlış −5 XP.'));
+const scene=E('section','kv74-scene kv74-'+leagueMode),head=E('div','kv74-question-head');head.append(E('span','kv22-online-topic',c.topic||'Lig sorusu'),E('h3','',c.question));scene.append(head);
+const choices=E('div','kv74-options'),deck=c.choices.map((opt,i)=>({opt,i}));
+for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+for(const [pos,{opt,i}] of deck.entries()){const btn=control('',()=>{if(!busy&&current===c)submit(i)},true);btn.classList.add('kv74-answer');btn.dataset.color=String(pos%4);if(leagueMode==='mole')btn.append(E('span','kv74-mole-face'));if(leagueMode==='show')btn.append(E('small','',String.fromCharCode(65+pos)));btn.append(E('strong','',opt));choices.append(btn)}
+scene.append(choices);question.append(scene,E('p','kv22-online-note','Oyun biçimi puanı değiştirmez. Doğru +10 XP, yanlış −5 XP. Her soru günde bir kez puan kazandırır.'));
 }
 async function newChallenge(){if(busy||!session()?.user){refresh(true);return}busy=true;const start=$('kv22OnlineStart');if(start)start.disabled=true;
 statusMessage('Sunucudan doğrulanabilir soru alınıyor...');
@@ -95,8 +103,8 @@ clear(question);const won=!!r.correct;
 const points=Number(r.points||0);
 const change=points>0?'+'+points:String(points);
 question.append(E('h3','',(won?'Doğru cevap! ':'Yanlış cevap. ')+change+' lig XP'));
-if(Number.isInteger(r.correct_choice)&&Array.isArray(current.choices))question.append(E('p','',`Doğru cevap: ${String.fromCharCode(65+r.correct_choice)}) ${current.choices[r.correct_choice]}`));
-question.append(E('p','kv22-online-note',`Bugün ${r.attempts_today||0} soru yanıtladın.`));
+if(Number.isInteger(r.correct_choice)&&Array.isArray(current.choices))question.append(E('p','',`Doğru cevap: ${current.choices[r.correct_choice]}`));
+question.append(E('p','kv22-online-note',`Bugün ${r.attempts_today||0} soru yanıtladın.`),control('Sonraki oyun sorusu →',newChallenge));
 current=null;needsRefresh=true;statusMessage('Puanın sunucuda kaydedildi.','ok');
 busy=false;await getBoard();
 }catch(e){statusMessage(explainError(e),'error');question.querySelectorAll('button').forEach(b=>b.disabled=false)}
@@ -113,11 +121,11 @@ gradeField=E('select');gradeField.id='kv22OnlineGrade';gradeField.setAttribute('
 try{if(typeof state!=='undefined'&&[9,10,11,12].includes(Number(state.grade)))gradeField.value=String(state.grade)}catch(_){}
 gradeField.onchange=()=>{current=null;clear(question);clear(board);scheduleBoardRefresh()};
 const refreshButton=control('Sıralamayı Yenile',()=>getBoard(),true);refreshButton.id='kv22OnlineRefresh';
-const startButton=control('Yeni Lig Sorusu',newChallenge);startButton.id='kv22OnlineStart';controls.append(gradeField,refreshButton,startButton);
+const startButton=control('Lig oyununu başlat',newChallenge);startButton.id='kv22OnlineStart';controls.append(gradeField,refreshButton,startButton);
 const aliasRow=E('div','kv22-online-alias');aliasField=E('input');aliasField.placeholder='Takma ad: Ornek_Kasif';aliasField.maxLength=16;aliasField.autocomplete='off';aliasField.id='kv22OnlineAlias';aliasField.setAttribute('aria-label','Çevrimiçi lig takma adı');aliasRow.append(aliasField,control('Takma Adı Kaydet',saveAlias,true));
 const aliasTip=E('p','kv22-online-note','Takma ad yazmadan ligde görünemezsiniz. XP\'leriniz kaybolmaz; takma ad kaydedince sıralamaya katılırsınız.');
 aliasTip.id='kv58AliasNotice';aliasRow.append(aliasTip);
-actions.append(controls,aliasRow);root.append(actions);
+const arcade=E('section','kv74-league-picker');arcade.append(E('h3','','Lig Oyunları'),E('p','kv22-online-note','Oyun tarzını seç, sunucudan gelen soruları oyna ve haftalık sıralamana XP kazan.'),modeButtons());actions.append(arcade,controls,aliasRow);root.append(actions);
 question=E('div','kv22-online-question');question.id='kv22OnlineQuestion';board=E('div','kv22-online-board');board.id='kv22OnlineBoard';root.append(question,board);
 panel.append(root);
 const chip=$('kv17AuthChip');if(chip&&typeof MutationObserver!=='undefined')new MutationObserver(()=>{needsRefresh=true;if(isVisible())refresh(true)}).observe(chip,{childList:true});
