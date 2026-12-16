@@ -327,19 +327,19 @@ const kv75Extra={"9":[["İzotop Avcısı","Proton, nötron ve elektron","p⁺","
 function catalogItems(level){const list=kv72Catalog[level].map(title=>groups[level].find(item=>item[0]===title)).filter(Boolean);
  for(const [name,topic,art,mode,id] of kv75Extra[level]||[])list.push([name,topic,art,[],'interactive',id,mode]);
  if(level===9)list.push(['Elektron Dizilimi','Orbitalleri doldur','1s',[],'classic','electron','boxes'],['Lewis Noktaları','Değerlik elektronları','••',[],'classic','lewis','atom']);
- list.push(['Element Challenge','İlk 20 veya 118 element · isteğe bağlı süre','H','', 'element-challenge',null,'periodic']);
+ list.unshift(['Periyodik Tablo Challenge','Elementleri yazarak tamamla · 20 veya 118 · süreli / süresiz','H',[], 'element-challenge',null,'periodic']);
  list.push(['Sınıf Arenası','Takımlarla kimya yarışması','VS',[],'classic','arena','show']);return list}
 let catalogFilter='all',catalogQuery='';
 const catalogGrade=()=>grade();
 function launchCatalog(level,item){
- stopArcade();if(item[4]==='element-challenge'){window.KV78ElementChallenge?.open();return}
+ stopArcade();if(item[4]==='element-challenge'){if(window.KV78ElementChallenge?.open)window.KV78ElementChallenge.open();else alert('Element oyunu yüklenemedi. Sayfayı yenileyip tekrar dene.');return}
  if(item[4]==='classic'){if(typeof startGame==='function')startGame(item[5]);return}
  if(item[4]==='interactive'){if(window.KV50Arcade?.launch(item[5]))return;return}
  game(level,item)
 }
 function catalogCard(level,item,onLaunch=()=>launchCatalog(level,item)){
  const mode=item[4]||(typeof item[3]?.[0]==='string'?'sort':'group'),visual=item[6]||(item[0]==='Molekül Kutbu Atölyesi'?'polar':mode);
- const b=button('',onLaunch,'kv75-card');b.dataset.kv67Grade=String(level);b.dataset.kv70Type=mode==='classic'?'class':['interactive','element-challenge'].includes(mode)?'puzzle':typeFor(mode);b.dataset.search=(item[0]+' '+item[1]+' '+(modeName[mode]||'')).toLocaleLowerCase('tr');
+ const b=button('',onLaunch,'kv75-card');b.dataset.kv67Grade=String(level);if(mode==='element-challenge')b.dataset.kv79Featured='true';b.dataset.kv70Type=mode==='classic'?'class':['interactive','element-challenge'].includes(mode)?'puzzle':typeFor(mode);b.dataset.search=(item[0]+' '+item[1]+' '+(modeName[mode]||'')+(mode==='element-challenge'?' element challenge element yazma periyodik tablo':'')).toLocaleLowerCase('tr');
  const artBox=E('div',undefined,'kv75-art');artBox.append(coverArt(visual,item[2],level));const body=E('div',undefined,'kv75-body');body.append(E('small',level+'. SINIF · '+(mode==='element-challenge'?'TABLO OYUNU':mode==='interactive'?'UYGULAMA':modeName[mode]||'ETKİNLİK').toLocaleUpperCase('tr')),E('strong',item[0]),E('p',item[1]),E('span','Oyna →','kv75-start'));b.append(artBox,body);return b
 }
 function coverArt(mode,art,g){
@@ -373,7 +373,7 @@ function addGames(){
  let bar=$('kv70CatalogBar');if(!bar){bar=E('section',undefined,'kv70-catalogbar');bar.id='kv70CatalogBar';const info=E('div',undefined,'kv70-catalogintro');info.append(E('strong','KimyaVerse Arcade'),E('p','Sınıfına özel oyunlar ve bulmacalar.'));const input=E('input');input.type='search';input.placeholder='Oyun veya konu ara…';input.setAttribute('aria-label','Oyun veya konu ara');input.oninput=()=>{catalogQuery=input.value;applyCatalog()};
  const filters=E('div',undefined,'kv70-filters');for(const [id,name] of [['all','Tümü'],['arcade','Aksiyon'],['puzzle','Bulmaca'],['class','Sınıf ve kartlar'],['word','Kelime']]){const b=button(name,()=>{catalogFilter=id;applyCatalog()},'btn alt');b.dataset.filter=id;filters.append(b)}
  const count=E('small');count.id='kv70CatalogCount';const sound=button('Oyun sesi: '+(localStorage.getItem('kv72_sound')==='off'?'kapalı':'açık'),()=>{const on=localStorage.getItem('kv72_sound')==='off';localStorage.setItem('kv72_sound',on?'on':'off');sound.textContent='Oyun sesi: '+(on?'açık':'kapalı');sound.setAttribute('aria-pressed',String(on));if(on)kv72Sound()},'btn alt');sound.setAttribute('aria-pressed',String(localStorage.getItem('kv72_sound')!=='off'));bar.append(info,input,filters,sound,count);root.before(bar)}
- const level=catalogGrade();if(root.dataset.grade!==String(level)){root.dataset.grade=String(level);root.replaceChildren(...catalogItems(level).map(item=>catalogCard(level,item)))}applyCatalog()
+ const level=catalogGrade();if(root.dataset.grade!==String(level)||!root.querySelector('[data-kv79-featured]')){root.dataset.grade=String(level);root.replaceChildren(...catalogItems(level).map(item=>catalogCard(level,item)))}applyCatalog()
 }
 function applyCatalog(){const wrap=$('kv75Catalog');if(!wrap)return;const g=catalogGrade(),q=catalogQuery.trim().toLocaleLowerCase('tr');let n=0;for(const b of wrap.querySelectorAll('[data-kv67-grade]')){const visible=Number(b.dataset.kv67Grade)===g&&(catalogFilter==='all'||b.dataset.kv70Type===catalogFilter)&&(!q||b.dataset.search.includes(q));if(b.hidden===visible)b.hidden=!visible;if(visible)n++}$('kv70CatalogBar')?.querySelectorAll('[data-level]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.level===g)));const count=$('kv70CatalogCount');if(count)count.textContent=n+' oyun · '+g+'. sınıf';$('kv70CatalogBar')?.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===catalogFilter)))}
 
