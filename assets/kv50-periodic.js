@@ -8,9 +8,66 @@ let popup=null,timer=null;
 function hide(){clearTimeout(timer);popup?.classList.remove('visible')}
 function position(evt){if(!popup)return;let x=evt.clientX+17,y=evt.clientY+15;if(x+340>innerWidth)x=Math.max(9,evt.clientX-339);if(y+270>innerHeight)y=Math.max(9,evt.clientY-273);popup.style.left=x+'px';popup.style.top=y+'px'}
 function show(el,e,touch=false){const d=DATA[Number(el.dataset.atomic)-1];if(!d)return;clearTimeout(timer);
- popup.innerHTML=`<div class="kv50-info-row"><span class="kv50-info-symbol">${escape(d.sym)}</span><div><strong>${escape(d.name)}</strong><div><small>${d.z}. element · ${escape(d.category)}</small></div></div></div><small>Atom kütlesi: ${String(d.mass).replace('.',',')} u · Periyot: ${d.period} · Grup: ${d.cat==='lanth'||d.cat==='act'?'f-blok':d.group}</small><p><b>Oda koşullarında:</b> ${escape(d.state)}</p><p>${escape(d.fact)}</p>`;
+ popup.innerHTML=`<div class="kv50-info-row"><span class="kv50-info-symbol">${escape(d.sym)}</span><div><strong>${escape(d.name)}</strong><div><small>${d.z}. element · ${escape(d.category)}</small></div></div></div><small>Atom kütlesi: ${String(d.mass).replace('.',',')} u · Periyot: ${periodOf(d)} · Grup: ${d.cat==='lanth'||d.cat==='act'?'f-blok':d.group}</small><p><b>Oda koşullarında:</b> ${escape(d.state)}</p><p>${escape(d.fact)}</p>`;
  const pos=e.clientX!=null?e:el.getBoundingClientRect(); position({clientX:pos.clientX??(pos.left+30),clientY:pos.clientY??(pos.top+25)});popup.classList.add('visible');if(touch)timer=setTimeout(hide,2400)
 }
+
+/* V80: learn the table by interacting with it, not just memorizing. */
+const MAIN_FAMILIES=[
+ ['alkali','Alkali metaller','1A / 1','1','Li, Na, K, Rb, Cs, Fr','Genellikle +1 yüklü iyon oluştururlar. Hidrojen 1A’da olsa da alkali metal değildir.'],
+ ['earth','Toprak alkali metaller','2A / 2','2','Be, Mg, Ca, Sr, Ba, Ra','Genellikle +2 yüklü iyon oluştururlar.'],
+ ['boron','Bor grubu','3A / 13','3','B, Al, Ga','Bor yarı metaldir; alüminyum metaldir.'],
+ ['carbon','Karbon grubu','4A / 14','4','C, Si, Ge','Karbon ametal, silisyum ve germanyum yarı metaldir.'],
+ ['nitrogen','Azot grubu','5A / 15','5','N, P, As','Azot ve fosfor ametaldir.'],
+ ['oxygen','Oksijen grubu (kalkojenler)','6A / 16','6','O, S, Se','Oksijen genellikle −2 yükseltgenme basamağına sahiptir.'],
+ ['halogen','Halojenler','7A / 17','7','F, Cl, Br, I, At, Ts','İlk dört üye tipik olarak −1 yüklü iyon oluşturabilir.'],
+ ['noble','Soy gazlar','8A / 18','8*','He, Ne, Ar, Kr, Xe, Rn, Og','Genellikle düşük tepkime eğilimi gösterirler. Helyumun son katmanında 2 elektron vardır; diğer soy gazların 8.']
+];
+const familyGroup={alkali:1,earth:2,boron:13,carbon:14,nitrogen:15,oxygen:16,halogen:17,noble:18};
+const shell20=[[],[1],[2],[2,1],[2,2],[2,3],[2,4],[2,5],[2,6],[2,7],[2,8],[2,8,1],[2,8,2],[2,8,3],[2,8,4],[2,8,5],[2,8,6],[2,8,7],[2,8,8],[2,8,8,1],[2,8,8,2]];
+const make=(tag,txt,cls)=>{const x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;return x};
+const btn=(txt,fn,cls='kv80-btn')=>{const x=make('button',txt,cls);x.type='button';x.onclick=fn;return x};
+const mix=arr=>{const a=[...arr];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const periodOf=d=>d.period===8?6:d.period===9?7:d.period;
+const aGroup=d=>d.group<=2?d.group+'A':d.group>=13?(d.group-10)+'A':null;
+const basic=DATA.slice(0,20);
+function mountAcademy(page,grid){
+ if($('kv80Academy'))return;
+ const root=make('section',undefined,'kv80-academy');root.id='kv80Academy';
+ const header=make('header',undefined,'kv80-header'),intro=make('div');intro.append(make('small','KİMYAVERSE · 9. SINIF TEMELLERİ'),make('h2','Periyodik Tabloyu Öğren'),make('p','Ezber yerine keşfet, dene ve nedenini öğren.'));header.append(intro);
+ const nav=make('div',undefined,'kv80-nav'),host=make('div',undefined,'kv80-host');root.append(header,nav,host);page.insertBefore(root,page.querySelector('.kv50-pt-legend'));
+ let tab='families',selectedFamily='alkali',gameMode='family',run=null;
+ const cells=()=>[...grid.querySelectorAll('.kv50-element')];
+ function highlight(test){cells().forEach(cell=>{const d=DATA[+cell.dataset.atomic-1];cell.classList.toggle('kv80-dim',!!test&&!test(d));cell.classList.toggle('kv80-hit',!!test&&test(d))})}
+ function switchTab(id){tab=id;highlight(null);for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.mode===id));host.replaceChildren();if(id==='families')families();if(id==='shell')shell();if(id==='quiz')quiz();if(id==='trends')trends();if(id==='locate')locate()}
+ for(const [id,label] of [['families','Element aileleri'],['shell','Grup / periyot'],['locate','Tabloda bul'],['quiz','Mini oyun'],['trends','Özellikler']]){const b=btn(label,()=>switchTab(id));b.dataset.mode=id;nav.append(b)}
+ function families(){
+  const list=make('div',undefined,'kv80-family-grid'),detail=make('div',undefined,'kv80-detail');host.append(make('p','Bir aileye dokun; aşağıdaki gerçek periyodik tabloda o sütun da aydınlansın.'),list,detail);
+  for(const [id,name,g,e,examples,note] of MAIN_FAMILIES){const b=btn('',()=>{selectedFamily=id;update()},'kv80-family');b.dataset.family=id;b.style.setProperty('--fc',COLORS[id]||'#a6b9f4');b.append(make('small',g),make('strong',name),make('span',examples));list.append(b)}
+  function update(){const [id,name,g,e,examples,note]=MAIN_FAMILIES.find(x=>x[0]===selectedFamily);for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.family===id));highlight(d=>d.group===familyGroup[id]&&d.period<=7&&(id!=='alkali'||d.z!==1));detail.replaceChildren(make('h3',name+' · '+g),make('p','Son katman: '+e+' elektron'+(id==='noble'?' (*He: 2)':'')),make('p',note),make('small','A grubu gösterimi, okulda kullanılan eski gösterimdir; modern sütun numarası da yanında yazıyor.'),btn('Tablodaki yerini gör ↓',()=>grid.scrollIntoView?.({block:'center'})))}
+  host.append(btn('Tüm tabloyu göster',()=>highlight(null)));update()
+ }
+ function shell(){const select=make('select');select.setAttribute('aria-label','İlk 20 elementten seç');for(const d of basic){const o=make('option',d.sym+' · '+d.name);o.value=d.z;select.append(o)}select.value='11';const panel=make('div',undefined,'kv80-shell-panel'),detail=make('div',undefined,'kv80-detail');host.append(make('p','İlk 20 element için elektron katmanlarını incele. Dolu katman sayısı periyodu, son katmandaki elektron sayısı A grubunu verir (He istisna).'),select,panel,detail);
+  function draw(){const d=basic[+select.value-1],s=shell20[d.z],svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 280 280');svg.setAttribute('role','img');svg.setAttribute('aria-label',d.name+' elektron katmanları '+s.join(', '));const shape=(tag,attrs,txt)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt)n.textContent=txt;svg.append(n)};
+  shape('circle',{cx:140,cy:140,r:23,fill:'#b39bef'});shape('text',{x:140,y:145,'text-anchor':'middle',fill:'#17233c','font-size':15,'font-weight':800},d.sym);
+  s.forEach((n,j)=>{const radius=42+j*26;shape('circle',{cx:140,cy:140,r:radius,fill:'none',stroke:j===s.length-1?'#f3c789':'#6b8cbb','stroke-width':j===s.length-1?2:1.2});for(let k=0;k<n;k++){const a=2*Math.PI*k/n-Math.PI/2;shape('circle',{cx:140+radius*Math.cos(a),cy:140+radius*Math.sin(a),r:5,fill:j===s.length-1?'#f3c789':'#9dd9f0'})}});
+  panel.replaceChildren(svg);detail.replaceChildren(make('h3',d.name+' · '+s.join(' – ')),make('p',s.length+' dolu katman → '+d.period+'. periyot'),make('p',d.z===2?'Helyum: 2 elektronla dolu ilk katman → 8A / 18. grup.':s.at(-1)+' son katman elektronu → '+aGroup(d)+' / '+d.group+'. grup.'),make('small','Nötr atomun temel hâli. Bu kısayol ilk 20 element için kullanılıyor.'));highlight(x=>x.z===d.z)}
+  select.onchange=draw;draw()
+ }
+ function locate(){let pool=mix(basic),i=0,score=0;const prompt=make('h3'),status=make('p'),board=make('div',undefined,'kv80-mini-grid'),next=btn('Sonraki element →',()=>{i++;draw()});host.append(make('p','Sorudaki elementi, sembolleri gizlenmiş ilk 20 element tablosunda bul.'),prompt,board,status,next);status.setAttribute('role','status');
+ function draw(){board.replaceChildren();status.textContent='';next.disabled=true;if(i===pool.length){prompt.textContent='Tur tamamlandı! '+score+' / '+pool.length;next.textContent='Yeniden oyna';next.disabled=false;next.onclick=()=>{pool=mix(basic);i=0;score=0;next.textContent='Sonraki element →';next.onclick=()=>{i++;draw()};draw()};return}const target=pool[i];prompt.textContent=(i+1)+' / '+pool.length+' · '+target.name+' nerede?';let locked=false;for(const d of basic){const b=btn('?',()=>{if(locked)return;locked=true;const correct=d.z===target.z;if(correct)score++;status.textContent=(correct?'Doğru! ':'Doğru yer: ')+target.sym+' · '+target.period+'. periyot · '+aGroup(target);for(const cell of board.children){const x=DATA[+cell.dataset.z-1];cell.textContent=x.sym;cell.disabled=true;if(x.z===target.z)cell.classList.add('right');else if(x.z===d.z)cell.classList.add('wrong')}next.disabled=false;highlight(x=>x.z===target.z)},'kv80-mini-cell');b.dataset.z=d.z;b.style.gridRow=d.period;b.style.gridColumn=d.group;b.setAttribute('aria-label',d.period+'. periyot, '+d.group+'. grup');board.append(b)}highlight(null)}draw()}
+ function quiz(){const modes=make('div',undefined,'kv80-nav'),area=make('div');for(const [id,label] of [['family','Ailesini bul'],['group','Grubunu bul'],['period','Periyodunu bul'],['kind','Metal / ametal']]){const b=btn(label,()=>{gameMode=id;start()});b.dataset.mode=id;modes.append(b)}host.append(modes,area);
+ function start(){for(const b of modes.children)b.setAttribute('aria-pressed',String(b.dataset.mode===gameMode));const pool=mix(basic.filter(d=>gameMode!=='family'||['alkali','earth','halogen','noble'].includes(d.cat))).slice(0,10);run={pool,i:0,score:0,missed:[],retry:false};draw()}
+ function question(d){if(gameMode==='family'){const choices=['Alkali metal','Toprak alkali metal','Halojen','Soy gaz'];return ['Hangi aileye ait?',d.category,choices,d.sym+' → '+aGroup(d)+' / '+d.group+'. grup.']}
+ if(gameMode==='group')return ['Hangi A grubunda?',aGroup(d),[aGroup(d),...mix(['1A','2A','3A','4A','5A','6A','7A','8A'].filter(x=>x!==aGroup(d))).slice(0,3)],d.z===2?'He istisnadır; 8A grubundadır.':'Son katmanında '+shell20[d.z].at(-1)+' elektron var.'];
+ if(gameMode==='period')return ['Kaçıncı periyotta?',String(d.period),['1','2','3','4'],shell20[d.z].length+' dolu elektron katmanı var.'];
+ const type=['alkali','earth','post','transition'].includes(d.cat)?'Metal':d.cat==='metalloid'?'Yarı metal':'Ametal';return ['Hangi element türü?',type,['Metal','Ametal','Yarı metal'],d.sym+' → '+d.category+(d.cat==='noble'||d.cat==='halogen'?' (ilk 20 element kapsamında ametal).':'.')]}
+ function draw(){area.replaceChildren();if(run.i>=run.pool.length){area.append(make('h3',run.score+' / '+run.pool.length+' doğru'),make('p',run.missed.length?'Yanlış yaptığın elementleri yeniden çalışabilirsin.':'Harika, bütün soruları doğru yaptın!'));if(run.missed.length)area.append(btn('Yanlışlarımı tekrar et',()=>{run={pool:mix(run.missed),i:0,score:0,missed:[],retry:true};draw()}));area.append(btn('Yeni tur',start));return}const d=run.pool[run.i],[q,answer,opts,why]=question(d),choices=make('div',undefined,'kv80-answers'),feedback=make('p');feedback.setAttribute('role','status');let locked=false;const next=btn('Sonraki →',()=>{run.i++;draw()});next.disabled=true;area.append(make('small',(run.i+1)+' / '+run.pool.length+' · '+run.score+' doğru'),make('h3',d.sym+' · '+d.name+' — '+q),choices,feedback,next);for(const opt of mix(opts)){const b=btn(opt,()=>{if(locked)return;locked=true;const ok=opt===answer;if(ok)run.score++;else run.missed.push(d);for(const item of choices.children){item.disabled=true;if(item.textContent===answer)item.classList.add('right');else if(item===b)item.classList.add('wrong')}feedback.textContent=(ok?'Doğru! ':'Doğru cevap: '+answer+'. ')+why;next.disabled=false;highlight(x=>x.z===d.z)});choices.append(b)}highlight(null)}start()
+ }
+ function trends(){const cards=[['Atom yarıçapı','←  ↓','Genel olarak sola ve aşağıya doğru artar.'],['Elektronegatiflik','→  ↑','Genel olarak sağa ve yukarıya doğru artar. Soy gazlar genellikle bu karşılaştırmaya alınmaz.'],['İyonlaşma enerjisi','→  ↑','Genel olarak sağa ve yukarıya doğru artar; bazı istisnalar vardır.'],['Metalik özellik','←  ↓','Genel olarak sola ve aşağıya doğru artar.']];const g=make('div',undefined,'kv80-family-grid');for(const [title,arrows,info] of cards){const b=make('div',undefined,'kv80-trend');b.append(make('strong',title),make('span',arrows),make('p',info));g.append(b)}host.append(g,make('p','İyonlaşma enerjisi: gaz hâlindeki nötr atomdan elektron koparmak için gereken enerji. Elektronegatiflik: bağdaki elektronları çekme eğilimi.'))}
+ switchTab('families')
+}
+
 function render(){const nav=document.querySelector('nav.mainnav');const main=document.querySelector('main.wrap');if(!nav||!main||$('periodic'))return;
  const button=document.createElement('button');button.type='button';button.dataset.page='periodic';button.textContent='Periyodik Tablo';button.title='118 element · Üzerine gelince bilgi';
  // Nav is sometimes rebuilt by another module, therefore also add to the sidebar when it exists.
@@ -31,6 +88,7 @@ function render(){const nav=document.querySelector('nav.mainnav');const main=doc
  grid.append(cell)}
  const legend=$('kv50Legend');for(const [cat,color] of Object.entries(COLORS)){const example=DATA.find(x=>x.cat===cat);const v=document.createElement('span');v.style.setProperty('--kv50-color',color);v.innerHTML=`<b></b>${escape(example.category)}`;legend.append(v)}
  $('kv50Search').addEventListener('input',e=>{const q=e.target.value.trim().toLocaleLowerCase('tr');grid.querySelectorAll('.kv50-element').forEach(el=>{el.style.opacity=!q||el.dataset.search.includes(q)?'1':'.14'})});
+ mountAcademy(page,grid);
  const orig=window.go;if(typeof orig==='function'){window.go=function(id){if(id!=='periodic')hide();orig(id)};}
  const sideMenu=document.querySelector('.kv23-side-menu,.kv23-sidebar');if(sideMenu){/* side menu entries are handled by the existing navigation */}
 }
