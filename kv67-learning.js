@@ -327,18 +327,20 @@ const kv75Extra={"9":[["İzotop Avcısı","Proton, nötron ve elektron","p⁺","
 function catalogItems(level){const list=kv72Catalog[level].map(title=>groups[level].find(item=>item[0]===title)).filter(Boolean);
  for(const [name,topic,art,mode,id] of kv75Extra[level]||[])list.push([name,topic,art,[],'interactive',id,mode]);
  if(level===9)list.push(['Elektron Dizilimi','Orbitalleri doldur','1s',[],'classic','electron','boxes'],['Lewis Noktaları','Değerlik elektronları','••',[],'classic','lewis','atom']);
+ list.push(['Element Challenge','İlk 20 veya 118 element · isteğe bağlı süre','H','', 'element-challenge',null,'periodic']);
  list.push(['Sınıf Arenası','Takımlarla kimya yarışması','VS',[],'classic','arena','show']);return list}
 let catalogFilter='all',catalogQuery='';
 const catalogGrade=()=>grade();
 function launchCatalog(level,item){
- stopArcade();if(item[4]==='classic'){if(typeof startGame==='function')startGame(item[5]);return}
+ stopArcade();if(item[4]==='element-challenge'){window.KV78ElementChallenge?.open();return}
+ if(item[4]==='classic'){if(typeof startGame==='function')startGame(item[5]);return}
  if(item[4]==='interactive'){if(window.KV50Arcade?.launch(item[5]))return;return}
  game(level,item)
 }
 function catalogCard(level,item,onLaunch=()=>launchCatalog(level,item)){
  const mode=item[4]||(typeof item[3]?.[0]==='string'?'sort':'group'),visual=item[6]||(item[0]==='Molekül Kutbu Atölyesi'?'polar':mode);
- const b=button('',onLaunch,'kv75-card');b.dataset.kv67Grade=String(level);b.dataset.kv70Type=mode==='classic'?'class':mode==='interactive'?'puzzle':typeFor(mode);b.dataset.search=(item[0]+' '+item[1]+' '+(modeName[mode]||'')).toLocaleLowerCase('tr');
- const artBox=E('div',undefined,'kv75-art');artBox.append(coverArt(visual,item[2],level));const body=E('div',undefined,'kv75-body');body.append(E('small',level+'. SINIF · '+(mode==='interactive'?'UYGULAMA':modeName[mode]||'ETKİNLİK').toLocaleUpperCase('tr')),E('strong',item[0]),E('p',item[1]),E('span','Oyna →','kv75-start'));b.append(artBox,body);return b
+ const b=button('',onLaunch,'kv75-card');b.dataset.kv67Grade=String(level);b.dataset.kv70Type=mode==='classic'?'class':['interactive','element-challenge'].includes(mode)?'puzzle':typeFor(mode);b.dataset.search=(item[0]+' '+item[1]+' '+(modeName[mode]||'')).toLocaleLowerCase('tr');
+ const artBox=E('div',undefined,'kv75-art');artBox.append(coverArt(visual,item[2],level));const body=E('div',undefined,'kv75-body');body.append(E('small',level+'. SINIF · '+(mode==='element-challenge'?'TABLO OYUNU':mode==='interactive'?'UYGULAMA':modeName[mode]||'ETKİNLİK').toLocaleUpperCase('tr')),E('strong',item[0]),E('p',item[1]),E('span','Oyna →','kv75-start'));b.append(artBox,body);return b
 }
 function coverArt(mode,art,g){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 320 140');svg.setAttribute('aria-hidden','true');svg.classList.add('kv70-art');
