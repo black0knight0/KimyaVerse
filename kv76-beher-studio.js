@@ -57,7 +57,7 @@ window.KV78ElementChallenge={open:openElementChallenge};
 
 function solution(host){
  const box=E('section',undefined,'kv76-studio kv78-solution'),scene=E('div',undefined,'kv78-solution-scene'),stage=E('div',undefined,'kv78-step'),status=E('p'),progress=E('progress'),tools=E('div',undefined,'kv76-tools'),stats=E('div',undefined,'kv76-stats');status.setAttribute('role','status');let phase=0,mass=0,volume=0,stirred=false,round=0;
- const missions=[[5,100],[10,200],[15,300],[8,200]];const targets=[5,10,15,8];const captions=['Çözünen maddeyi seç','Sanal terazide kütleyi ayarla','Çözelti hacmini ayarla','Çözeltiyi karıştır','Sonucu kontrol et'];let solute='';
+ const missions=[[5,100],[10,200],[15,300],[8,200]];const captions=['Çözünen maddeyi seç','Sanal terazide kütleyi ayarla','Çözelti hacmini ayarla','Çözeltiyi karıştır','Sonucu kontrol et'];let solute='';
  const beaker=E('div',undefined,'kv78-mini-beaker'),liquid=E('div',undefined,'kv78-mini-liquid'),grain=E('div',undefined,'kv78-grains'),spoon=E('div',undefined,'kv78-stirrer');beaker.append(liquid,grain,spoon);scene.append(beaker,E('small','Sanal beher · hacim göstergesi'));
  const task=E('h3'),explain=E('p','Çözelti = çözünen madde + çözücü. Burada tuz suda çözünür. Görev, sanal bir çözeltinin hedef kütlesini ve son hacmini tutturmaktır.');
  box.append(task,explain,progress,scene,stats,stage,status,tools,E('small','Eğitim modeli: hacim son çözelti hacmidir; gerçek laboratuvar ölçümünün yerini tutmaz.'));host.append(box);
@@ -76,7 +76,7 @@ function solution(host){
 }
 
 function bench(host){
- const box=E('section',undefined,'kv76-studio'),scene=E('div',undefined,'kv76-bench'),shelf=E('div',undefined,'kv76-shelf'),status=E('p'),tasks=[['Çözelti hazırlama','Beher','Su şişesi','Tuz şişesi','Cam baget'],['Sıvı hacmi ölçümü','Mezür','Su şişesi'],['Süzme düzeneği','Huni','Filtre kâğıdı','Erlen']],tools=['Beher','Su şişesi','Tuz şişesi','Cam baget','Mezür','Huni','Filtre kâğıdı','Erlen'];let step=0,placed=new Set();
+ const box=E('section',undefined,'kv76-studio'),scene=E('div',undefined,'kv76-bench'),shelf=E('div',undefined,'kv76-shelf'),status=E('p'),tasks=[['Çözelti araçlarını tanı','Beher','Su şişesi','Tuz şişesi','Cam baget'],['Sıvı hacmi ölçümü','Mezür','Su şişesi'],['Süzme düzeneği','Huni','Filtre kâğıdı','Erlen']],tools=['Beher','Su şişesi','Tuz şişesi','Cam baget','Mezür','Huni','Filtre kâğıdı','Erlen'];let step=0,placed=new Set();
  const task=E('h3'),hint=E('p','Araçları masaya sürükle veya raf üzerindeki araçlara dokun.');status.setAttribute('role','status');
  function art(name){const n=E('span','', 'kv76-tool-art');n.dataset.tool=name;return n}
  function put(name){if(tools.includes(name)){placed.add(name);draw()}}
@@ -92,6 +92,6 @@ const sections=[['BeherGlass','Cam beher, renk değişimi ve sanal malzemeler.',
 for(const [name,desc,key,render] of sections){const b=B('',()=>{lab.dataset.kv78View=key;nav.hidden=true;hero.hidden=true;host.replaceChildren(B('← Laboratuvar ana sayfası',home));if(render)render(host);root.scrollIntoView?.({block:'start'})},'kv78-lab-card');const art=E('span',undefined,'kv78-lab-art');art.dataset.art=key;b.append(art,E('strong',name),E('p',desc),E('small','Çalışma alanını aç →'));nav.append(b)}
 root.kv78Home=home;home()
 }
-function init(){mount();const lab=$('lab');if(lab){new MutationObserver(()=>{if(!$('kv76Lab'))mount()}).observe(lab,{childList:true});new MutationObserver(()=>{if(!lab.classList.contains('active'))$('kv76Lab')?.kv78Home?.()}).observe(lab,{attributes:true,attributeFilter:['class']})}const play=$('play');if(play)new MutationObserver(()=>{if(!play.classList.contains('active'))stopChallenge()}).observe(play,{attributes:true,attributeFilter:['class']});window.addEventListener('pagehide',()=>stopChallenge())}
+function init(){mount();document.addEventListener('click',e=>{if(e.target.closest?.('[data-page="lab"],[data-side-page="lab"],[data-target="lab"]')&&!e.target.closest('#lab'))$('kv76Lab')?.kv78Home?.()});const lab=$('lab');if(lab){new MutationObserver(()=>{if(!$('kv76Lab'))mount()}).observe(lab,{childList:true});new MutationObserver(()=>{if(!lab.classList.contains('active'))$('kv76Lab')?.kv78Home?.()}).observe(lab,{attributes:true,attributeFilter:['class']})}const play=$('play');if(play)new MutationObserver(()=>{if(!play.classList.contains('active'))stopChallenge()}).observe(play,{attributes:true,attributeFilter:['class']});window.addEventListener('pagehide',()=>stopChallenge())}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
