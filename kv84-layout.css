@@ -1,0 +1,39 @@
+/* Elements start directly in 3D Studio. Categories are normal sections, not tabs. */
+#kv79Gallery,#kv82Orbital,#kv83Tools,#kv84OtherModels,.kv79-detail{scroll-margin-top:120px}
+#models .kv84-studio-nav{display:flex;gap:.55rem;flex-wrap:wrap;margin:3px 0 14px}
+#models .kv84-studio-nav button{min-height:44px;font:650 .86rem system-ui;padding:.5rem .8rem;background:#243657;border:1px solid #56698f;color:#f2f6ff;border-radius:10px}
+#models .kv84-studio-nav button:hover{background:#3b4f76}
+#models .kv84-studio-nav button:focus-visible{outline:2px solid #e2d3ff;outline-offset:3px}
+#models :is(#kv79Gallery,#kv82Orbital,#kv83Tools,#kv84OtherModels){margin-top:14px}
+#models .kv79-header{margin:0 0 14px}
+#models .kv79-header h2{margin:.25rem 0}
+#models .kv84-gallery-layout{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:clamp(12px,2.3vw,23px);align-items:start}
+#models .kv84-gallery-layout .kv79-detail{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;min-width:0;margin:0}
+#models .kv84-element-select{display:grid;gap:.28rem;font:700 .84rem system-ui;color:#dce8ff}
+#models .kv84-element-select select{max-width:100%;min-height:44px;line-height:1.2;margin:0;background:#1e3153;color:#f5fbff}
+#models .kv84-gallery-layout .kv79-stage{min-height:clamp(275px,36vw,420px);margin:0}
+#models .kv84-model-controls{margin:0;gap:.4rem;justify-content:center}
+#models .kv84-model-controls button{min-width:44px;min-height:44px}
+#models .kv84-element-catalog{min-width:0;display:grid;gap:.5rem;padding:clamp(10px,2vw,17px);background:#182743;border-radius:14px}
+#models .kv84-element-catalog h3{margin:0;font-size:1rem;color:#edf4ff}
+#models .kv84-element-catalog .kv79-toolbar{margin:0}
+#models .kv84-element-catalog .kv79-toolbar input{flex:1 1 155px;min-width:0}
+#models .kv84-element-catalog .kv79-toolbar select{max-width:100%;min-width:0}
+#models .kv84-element-catalog .kv79-table-scroll{max-height:360px;max-width:100%;overscroll-behavior-x:contain}
+#models .kv84-elements-legend summary{cursor:pointer;min-height:40px;padding:.55rem 0;color:#caddff}
+#models .kv84-gallery-layout .kv79-facts h3{margin:.35rem 0;font-size:clamp(1.35rem,3vw,1.9rem)}
+#models .kv84-gallery-layout .kv79-note{margin:0;color:#b7c7e2}
+#models .kv84-orbit-link{display:inline-flex;align-items:center;min-height:44px;margin:.6rem 0 0}
+#models .kv82-orbit-zones{display:flex;flex-wrap:wrap;gap:6px}
+#models .kv82-orbit-zones button{flex:0 1 calc(16.66% - 6px);min-width:51px;min-height:44px}
+#models .kv84-more-shells{padding:.36rem 0;color:#cce0fa}
+#models .kv84-more-shells summary{cursor:pointer;padding:.35rem 0}
+#models .kv84-more-shells .kv82-orbit-zones{margin:.3rem 0 0}
+#models .kv84-orbit-source{color:#a7dcff;font-size:.82rem}
+@media(max-width:780px){#models .kv84-gallery-layout{grid-template-columns:minmax(0,1fr)}#models .kv84-element-catalog .kv79-table-scroll{max-height:285px}}
+@media(max-width:510px){#models .kv84-studio-nav button{flex:1 0 42%;padding-inline:.42rem;font-size:.76rem}#models .kv84-gallery-layout .kv79-stage{min-height:290px}#models .kv84-model-controls button{font-size:.73rem;padding:.42rem .6rem}#models .kv82-orbit-zones button{flex-basis:calc(25% - 6px)}}
+#models .kv82-orbit-zones{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-inline:contain;padding:4px 4px 8px}
+#models .kv82-orbit-zones button{flex:0 0 66px}
+#models .kv82-orbit-layout.kv84-occupancy-only{grid-template-columns:1fr}
+#models .kv82-orbit-screen[hidden]{display:none!important}
+#models .kv82-orbit-boxes{flex-wrap:wrap}

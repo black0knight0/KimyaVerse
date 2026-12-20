@@ -1,8 +1,26 @@
-/* KimyaVerse element atlas: rendered specimens and a first-20 orbital study tool. */
+/* KimyaVerse element atlas: rendered specimens and an orbital study tool. */
 (() => {
   'use strict';
-  const SHELLS = [['1s',2], ['2s',2], ['2p',6], ['3s',2], ['3p',6], ['4s',2]];
-  const ELEMENTS = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca'.split(' ');
+  const SHELLS = ['1s','2s','2p','3s','3p','4s','3d','4p','5s','4d','5p','6s','4f','5d','6p','7s','5f','6d','7p'].map(label=>[label,{s:2,p:6,d:10,f:14}[label[1]]]);
+  const NOBLE = {He:2,Ne:10,Ar:18,Kr:36,Xe:54,Rn:86};
+  const FIRST = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca'.split(' ');
+  const configText = z => window.KV84ElementData?.config(z);
+  const decoded=new Map();
+  function decode(z){
+    if(decoded.has(z))return decoded.get(z);
+    const source=configText(z);
+    if(!source){
+      if(z>20)return null;
+      return {occupancy:Object.fromEntries(SHELLS.slice(0,6).map(([k,cap],i)=>[k,Math.max(0,Math.min(cap,z-SHELLS.slice(0,i).reduce((n,[,max])=>n+max,0)))])),predicted:false};
+    }
+    const core=source.match(/^\[([A-Z][a-z]?)\]/)?.[1];
+    const inherited=core?decode(NOBLE[core]):null;
+    const occupancy={...(inherited?.occupancy||{})};
+    for(const [,shell,count] of source.matchAll(/(\d[spdf])\s*(\d+)/g))occupancy[shell]=Number(count);
+    if(Object.values(occupancy).reduce((a,b)=>a+b,0)!==z)return null;
+    const data={occupancy,predicted:/predicted|estimated/i.test(source),source};
+    decoded.set(z,data);return data;
+  }
   const AXES = [[1,0,0],[0,1,0],[0,0,1]];
   const AXIS_LABELS = ['x','y','z'];
   const COLORS = ['#8ee2fa','#ffbe9a','#bca7ff'];
@@ -34,10 +52,7 @@
   const trNumber = n => String(n).replace('.',',');
   const selectedZ = gallery => Number(gallery.querySelector('.kv79-tile[aria-pressed="true"]')?.dataset.z)||80;
   const superscript = n => [...String(n)].map(i=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+i]).join('');
-  const fill = z => SHELLS.map(([,capacity],i)=>{
-    const remaining = z-SHELLS.slice(0,i).reduce((a,[,c])=>a+c,0);
-    return Math.min(capacity,Math.max(0,remaining));
-  });
+
 
   function mount(gallery) {
     if(gallery.dataset.kv82Gallery) return;
@@ -45,23 +60,21 @@
     const stage=gallery.querySelector('.kv79-stage');
     if(!body||!facts||!stage) return;
     gallery.dataset.kv82Gallery='ready';
-    const open=gallery.querySelector('.kv79-header button');
-    const headerCopy=gallery.querySelector('.kv79-header p');
-    if(headerCopy) headerCopy.textContent='Cam vitrinde elementleri keşfet; ilk 20 elementin elektron dizilimini orbital şekilleriyle incele.';
-    if(open) open.setAttribute('aria-controls','kv82-atlas-body');
     body.id='kv82-atlas-body';
 
     const explorer=el('section',undefined,'kv82-orbit');
     explorer.id='kv82Orbital';
     const intro=el('div',undefined,'kv82-orbit-intro');
-    intro.append(el('small','ELEKTRON DİZİLİMİ / İLK 20 ELEMENT'),el('h3','Orbital Mikroskobu'),el('p','Nötr bir atom seç. Sonra dolu ya da boş bir alt kabuğu açıp orbitalin şeklini incele.'));
+    intro.append(el('small','ELEKTRON KATMANLARI'),el('h3','Orbital Mikroskobu'),el('p','Atomu ve alt kabuğu seç. s ve p şekillerini döndür, p eksenlerini tek tek ayır. d ve f için elektron doluluğunu incele.'));
     const chooser=el('label','Model atomu','kv82-orbit-chooser'), select=el('select');
-    for(const [index,symbol] of ELEMENTS.entries()){
-      const option=el('option',(index+1)+' · '+symbol);
-      option.value=String(index+1);
-      select.append(option);
+    const atlasSelect=gallery.querySelector('.kv84-element-select select');
+    for(const [index,source] of [...(atlasSelect?.options||[])].entries()){
+      const option=el('option',source.textContent);option.value=String(index+1);select.append(option);
     }
-    select.value='8';chooser.append(select);
+    if(!select.options.length)for(const [index,symbol] of FIRST.entries()){
+      const option=el('option',(index+1)+' · '+symbol);option.value=String(index+1);select.append(option);
+    }
+    select.value='80';chooser.append(select);
 
     const summary=el('div',undefined,'kv82-orbit-stats');
     summary.setAttribute('role','status');
@@ -80,29 +93,26 @@
     scene.append(svg,el('span','Sürükle veya ok tuşlarıyla döndür','kv82-orbit-hint'));
     const notes=el('div',undefined,'kv82-orbit-notes');
     layout.append(scene,notes);
-    let atomic=8, shell=2, axis=-1, yaw=.55,pitch=-.48,drag=null, last=0;
+    let atomic=80, shell='2p', axis=-1, yaw=.55,pitch=-.48,drag=null;
     const reset=()=>{yaw=.55;pitch=-.48;draw()};
 
     const chooseAtom=z=>{
       atomic=z;
       select.value=String(z);
-      const counts=fill(z);
-      shell=counts.findLastIndex(n=>n>0);
+      const occupied=Object.keys(decode(z)?.occupancy||{}).filter(k=>decode(z).occupancy[k]>0);
+      shell=occupied.sort((a,b)=>Number(b[0])-Number(a[0])||'spdf'.indexOf(b[1])-'spdf'.indexOf(a[1]))[0]||'1s';
       axis=-1;render();
     };
     select.addEventListener('change',()=>chooseAtom(+select.value));
     const resetButton=button('Açıyı sıfırla',reset);
     action.append(resetButton);
-    explorer.append(intro,chooser,summary,zones,axisGroup,layout,action);
-    body.append(explorer);
+    const sourceLink=el('a','Dizilim kaynağı: PubChem','kv84-orbit-source');sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';
+    explorer.append(intro,chooser,summary,zones,axisGroup,layout,action,sourceLink);
+    gallery.after(explorer);
     intro.tabIndex=-1;
-    const goToExplorer=button('Orbitalleri incele ↓',()=>{
-      intro.focus({preventScroll:true});
-      explorer.scrollIntoView({block:'start'});
-    },'kv79-control kv82-atlas-orbits');
-    goToExplorer.setAttribute('aria-controls','kv82Orbital');
-    body.querySelector('.kv79-toolbar')?.append(goToExplorer);
-
+    function jumpToOrbitals(){
+      intro.focus({preventScroll:true});explorer.scrollIntoView({block:'start',behavior:'auto'});
+    }
     function projection([x,y,z]) {
       const h=Math.cos(yaw)*x+Math.sin(yaw)*z;
       const d=Math.cos(yaw)*z-Math.sin(yaw)*x;
@@ -112,7 +122,7 @@
     }
 
     function draw(){
-      const isP=SHELLS[shell][0].endsWith('p');
+      const isP=shell.endsWith('p');
       const defs=svgNode('defs'), shapes=[];
       for(const [i,color] of COLORS.entries()){
         const grad=svgNode('radialGradient',{id:'kv82Lobe'+i});
@@ -149,43 +159,50 @@
     }
 
     function render(){
-      const counts=fill(atomic),isP=SHELLS[shell][0].endsWith('p'),name=SHELLS[shell][0];
-      const config=SHELLS.map(([label],i)=>counts[i]?label+superscript(counts[i]):'').filter(Boolean).join(' ');
-      const levels=[counts[0],counts[1]+counts[2],counts[3]+counts[4],counts[5]].filter(n=>n).join(' · ');
-      summary.replaceChildren(el('span','Dizilim: '+config),el('span','Katmanlar: '+levels));
-      zones.replaceChildren(...SHELLS.map(([label,capacity],i)=>{
-        const b=button('',()=>{
-          shell=i;axis=-1;render();zones.children[i]?.focus();
+      const configuration=decode(atomic),counts=configuration?.occupancy||{},name=shell;
+      const isP=name[1]==='p', canDraw=isP||name[1]==='s';
+      const slots={s:1,p:3,d:5,f:7}[name[1]],occupied=counts[name]||0;
+      const shellLevels=Array.from({length:7},(_,i)=>Object.entries(counts).filter(([k])=>+k[0]===i+1).reduce((n,[,val])=>n+val,0)).filter(n=>n>0);
+      const config=configuration?.source?.replace(/\s*\(.*\)\s*$/,'').replace(/(\d[spdf])(\d+)/g,(_,a,b)=>a+superscript(b)).replace(/\]([^ ])/g,'] $1') || SHELLS.map(([label])=>counts[label]?label+superscript(counts[label]):'').filter(Boolean).join(' ');
+      summary.replaceChildren(el('span',configuration?'Dizilim: '+config:'Dizilim verisi doğrulanamadı.'),el('span','Katmanlar: '+(shellLevels.join(' · ')||'—')));
+      if(configuration?.predicted)summary.append(el('span','Kaynakta tahmin olarak işaretli'));
+      sourceLink.href='https://pubchem.ncbi.nlm.nih.gov/element/'+atomic;
+      zones.replaceChildren(...SHELLS.filter(([label],i)=>counts[label]||(atomic<=20&&i<6)).map(([label,capacity])=>{
+        const buttonNode=button('',()=>{
+          shell=label;axis=-1;render();zones.querySelector('[data-shell="'+label+'"]')?.focus();
         });
-        b.append(el('strong',label),el('small',counts[i]+'/'+capacity+' e⁻'));
-        b.setAttribute('aria-pressed',String(i===shell));
-        return b;
+        buttonNode.append(el('strong',label),el('small',(counts[label]||0)+'/'+capacity+' e⁻'));
+        buttonNode.dataset.shell=label;
+        buttonNode.setAttribute('aria-pressed',String(label===name));
+        return buttonNode;
       }));
       axisGroup.replaceChildren();
       axisGroup.hidden=!isP;
       if(isP)for(const i of [-1,0,1,2]){
-        const b=button(i<0?'Üç yön birlikte':'p',()=>{
+        const axisButton=button(i<0?'Üç yön birlikte':'p',()=>{
           axis=i;render();axisGroup.children[i+1]?.focus();
         });
-        if(i>=0)b.append(el('sub',AXIS_LABELS[i]));
-        b.setAttribute('aria-label',i<0?'Üç yön birlikte':'p '+AXIS_LABELS[i]+' yönünü ayır');
-        b.setAttribute('aria-pressed',String(axis===i));
-        axisGroup.append(b);
+        if(i>=0)axisButton.append(el('sub',AXIS_LABELS[i]));
+        axisButton.setAttribute('aria-label',i<0?'Üç yön birlikte':'p '+AXIS_LABELS[i]+' yönünü ayır');
+        axisButton.setAttribute('aria-pressed',String(axis===i));
+        axisGroup.append(axisButton);
       }
       const orbitals=el('div',undefined,'kv82-orbit-boxes');
-      const boxes=isP?[0,1,2].map(i=>(counts[shell]>i?'↑':'')+(counts[shell]>i+3?'↓':'')):[['','↑','↑↓'][counts[shell]]];
-      for(const [i,arrows] of boxes.entries()){
+      for(let i=0;i<slots;i++){
+        const arrows=(occupied>i?'↑':'')+(occupied>i+slots?'↓':'');
         const item=el('span',undefined,'kv82-orbit-box');
-        const label=el('small',isP?'p':name);
+        const label=el('small',isP?'p':slots===1?name:String(i+1));
         if(isP) label.append(el('sub',AXIS_LABELS[i]));
         item.append(el('b',arrows||'—'),label);
         if(isP&&axis===i)item.dataset.selected='true';
         orbitals.append(item);
       }
-      const description=isP?'p orbitallerinin iki lobu vardır. Üç p orbitali birbirine dik yönlerde uzanır.':'s orbitali küresel simetriye sahiptir.';
-      notes.replaceChildren(el('small','SEÇİLİ ALT KABUK'),el('h4',name+' · '+counts[shell]+'/'+SHELLS[shell][1]+' elektron'),orbitals,el('p',description),
-        el('p','Bu, elektronun bulunma olasılığının şematik görünümüdür; elektronun izlediği bir yol değildir. Renkler yönleri ayırır. Ölçek, faz ve radyal düğümler gösterilmez.','kv82-orbit-model-note'));
-      draw();
+      scene.hidden=!canDraw;
+      layout.classList.toggle('kv84-occupancy-only',!canDraw);
+      const description=isP?'p orbitallerinin iki lobu vardır. Üç p orbitali birbirine dik yönlerde uzanır.':canDraw?'s orbitali küresel simetriye sahiptir.':'Bu alt kabukta '+slots+' orbital vardır. Kutular elektron doluluğunu gösterir.';
+      notes.replaceChildren(el('small','SEÇİLİ ALT KABUK'),el('h4',name+' · '+occupied+'/'+(slots*2)+' elektron'),orbitals,el('p',description));
+      if(canDraw){notes.append(el('p','Bu, elektronun bulunma olasılığının şematik görünümüdür; elektronun izlediği bir yol değildir. Ölçek, faz ve radyal düğümler gösterilmez.','kv82-orbit-model-note'));draw();}
+      else notes.append(el('p','d ve f şekilleri için aynı sayfadaki Atom ve molekül modelleri bölümünü kullanabilirsin.','kv82-orbit-model-note'));
     }
 
     scene.addEventListener('keydown',e=>{
@@ -215,7 +232,7 @@
       if(!rows||rows.dataset.kv82Processed)return;
       const z=selectedZ(gallery);
       rows.dataset.kv82Processed='true';
-      stage.dataset.specimen = z===80?'liquid':z===35?'bromine':[26,29,47,79,11,12,13].includes(z)?'metal':'glass';
+
       for(const term of rows.querySelectorAll('dt')){
         const value=term.nextElementSibling;
         if(term.textContent==='Grup'&&value?.textContent==='f bloğu'){
@@ -226,15 +243,11 @@
         if(term.textContent.includes('atom kütlesi')&&value&&/^\d/.test(value.textContent))value.textContent=trNumber(value.textContent);
       }
       if(LOOK[z])rows.append(el('dt','Görünüş'),el('dd',LOOK[z]));
-      if(z!==last&&z<=20)chooseAtom(z);
-      last=z;
-      if(z>20){
-        const hint=el('p','Bu elementin orbital dizilimi burada modellenmiyor. Aşağıdaki Orbital Mikroskobu ilk 20 elementi gösterir.','kv82-cube-orbit-note');
-        facts.append(hint);
-      }
+      const orbLink=button('Bu elementin orbitallerini incele',()=>{chooseAtom(z);jumpToOrbitals()},'kv79-control kv84-orbit-link');
+      orbLink.setAttribute('aria-controls','kv82Orbital');facts.append(orbLink);
     }
     new MutationObserver(enhanceFacts).observe(facts,{childList:true});
-    enhanceFacts();render();
+    enhanceFacts();chooseAtom(selectedZ(gallery));
   }
 
   function start(){

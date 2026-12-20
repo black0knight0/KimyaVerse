@@ -1,0 +1,266 @@
+/* KimyaVerse original material studies. The controls keep rotating the same six-face cube. */
+#kv79Gallery .kv79-stage{
+  --size:clamp(166px,26vw,228px);
+  --depth:calc(var(--size) / 2);
+  --liquid-light:#eefaff;
+  --liquid-mid:#758ca1;
+  --liquid-dark:#232e39;
+  --gas-soft:#badb60;
+  --gas-mid:#9ab833;
+  --gas-dark:#47551e;
+  --solid-light:#eaf4f6;
+  --solid-mid:#8498a8;
+  --solid-dark:#223246;
+  --glass-edge:#dce9f2;
+  --letter:#f2f9ff;
+  --letter-shadow:0 2px 2px #000b,0 0 12px #000a;
+  --reflect:#91adb72b;
+  background:
+    radial-gradient(ellipse at 47% 72%,#202b3838,transparent 65%),
+    radial-gradient(ellipse at 49% 33%,#0c1118 0,#06090f 45%,#020307 84%);
+  border-color:#445666;
+  perspective:990px;
+  isolation:isolate;
+}
+#kv79Gallery .kv79-stage::before{
+  position:absolute;inset:auto 6% 2% 6%;height:34%;
+  content:"";pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at 50% 46%,var(--reflect),#1c29301a 33%,transparent 66%);
+  mask-image:none;
+  transform:rotateX(58deg);
+}
+#kv79Gallery .kv79-stage::after{
+  position:absolute;inset:auto 21% 9% 21%;
+  width:auto;height:11%;content:"";pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at center,#9dc7e234,transparent 72%);
+  transform:rotateX(51deg);
+  filter:blur(4px);
+}
+#kv79Gallery .kv79-stage-hint{
+  max-width:calc(100% - 22px);
+  color:#d5e0e8;
+  border:1px solid #879eb849;
+  background:#0a0f17de;
+  border-radius:99px;
+  padding:5px 9px;
+  line-height:1.22;
+}
+#kv79Gallery .kv79-cube{
+  --bevel-inset:6%;
+  transform-style:preserve-3d;
+}
+#kv79Gallery .kv79-face{
+  display:block;
+  box-sizing:border-box;
+  position:absolute;
+  inset:0;
+  border:1px solid #dceafa8c;
+  border-radius:2px;
+  background:
+    linear-gradient(132deg,#f1fbff34 0%,#a9bbd213 10%,transparent 20% 52%,#ecf9ff1b 67%,transparent 73%),
+    linear-gradient(108deg,transparent 0 10%,#d4e8fb23 11%,#edfbff6c 13%,#e7f3ff10 14% 19%,transparent 21% 100%),
+    linear-gradient(181deg,#ebf7ff19,transparent 23% 80%,#aac6d629);
+  box-shadow:
+    inset 0 0 0 1px #f6fcff2f,
+    inset 0 0 0 3px #c8e5ff25,
+    inset 3px 2px 8px #f3fcff43,
+    inset -3px -2px 6px #658ca568,
+    0 0 2px #ebfbff82;
+  overflow:hidden;
+  backface-visibility:hidden;
+  text-shadow:var(--letter-shadow);
+}
+#kv79Gallery .kv79-face::before{
+  content:"";position:absolute;inset:2.5%;border-radius:2px;pointer-events:none;
+  border:1px solid #d5e6f689;
+  border-right-color:#88acbf65;
+  border-bottom-color:#ecf6ff40;
+  box-shadow:inset -2px 0 3px #d9edfc21,0 0 2px #0810187e;
+}
+#kv79Gallery .kv79-face::after{
+  content:"";position:absolute;inset:var(--bevel-inset);border-radius:2px;pointer-events:none;
+  border:1px solid #dbefff80;
+  border-top-color:#eafaff5c;
+  border-left-color:#f6feffa0;
+  background:
+    linear-gradient(120deg,transparent 3%,#e4f2fc28 12%,transparent 21% 58%,#fbfcff15 70%,transparent 84%),
+    linear-gradient(0deg,#b9d7e419,transparent 14% 89%,#d0e5f410);
+  box-shadow:0 0 8px #0a0f1559;
+}
+#kv79Gallery .kv79-face strong,
+#kv79Gallery .kv79-face small{
+  position:absolute;z-index:1;color:var(--letter);
+  font-family:system-ui,-apple-system,sans-serif;
+  font-variant-numeric:tabular-nums;
+  text-shadow:var(--letter-shadow);
+  line-height:1;
+}
+#kv79Gallery .kv79-face strong{
+  top:47%;left:50%;transform:translate(-50%,-50%);
+  font-size:calc(var(--size) * .39);font-weight:770;letter-spacing:-.055em;
+}
+#kv79Gallery .kv79-face small{left:11%;font-size:calc(var(--size) * .13);font-weight:690;letter-spacing:-.03em}
+#kv79Gallery .kv79-face small:first-child{top:11%}
+#kv79Gallery .kv79-face small:last-child{bottom:11%}
+#kv79Gallery .kv79-face span{display:none}
+#kv79Gallery .kv79-top,#kv79Gallery .kv79-bottom{
+  background:linear-gradient(145deg,#ecfaff32 0%,#dce9f413 17%,#000b1512 31% 68%,#bcced324 69% 70%,#e4f4fb3a 72%,transparent 76%);
+}
+#kv79Gallery .kv79-left,#kv79Gallery .kv79-right{
+  background:linear-gradient(115deg,#ecfbff21 7%,#d7f1ff66 11%,#7f9fbb24 13%,transparent 20% 68%,#bad7f21f 89%,#91b5bc49 94%);
+}
+#kv79Gallery .kv79-top strong,#kv79Gallery .kv79-bottom strong,
+#kv79Gallery .kv79-top small,#kv79Gallery .kv79-bottom small{visibility:hidden}
+
+/* Inline material hues inherit the current atlas data; familiar substances get specific illustrations. */
+#kv79Gallery .kv79-stage[data-element="Hg"],#kv79Gallery .kv79-stage[data-specimen="liquid"]{
+  --liquid-light:#f7fcff;--liquid-mid:#a5a9ae;--liquid-dark:#313238;--reflect:#bed3ea38;
+  --letter:#e5edf1;
+}
+#kv79Gallery .kv79-stage[data-element="Br"],#kv79Gallery .kv79-stage[data-specimen="bromine"]{
+  --liquid-light:#ffb373;--liquid-mid:#9b442f;--liquid-dark:#2f120e;--reflect:#b2523b5c;
+}
+#kv79Gallery .kv79-stage[data-element="Cl"]{
+  --gas-soft:#d4f184;--gas-mid:#b0cf44;--gas-dark:#556e27;--reflect:#9fcb4150;
+  --letter:#f2fcbd;
+}
+#kv79Gallery .kv79-stage[data-element="F"]{
+  --gas-soft:#fff5b0;--gas-mid:#d8c987;--gas-dark:#7c713c;--reflect:#d1bf5a37;
+}
+#kv79Gallery .kv79-stage[data-element="Cu"]{
+  --solid-light:#ffcd9f;--solid-mid:#c5744e;--solid-dark:#6b3221;--reflect:#c7754a55;
+  --letter:#351c13;--letter-shadow:0 1px 1px #ffca956e,0 0 10px #efb084e7,0 0 16px #f0aa7480;
+}
+#kv79Gallery .kv79-stage[data-element="Au"]{
+  --solid-light:#ffe7a1;--solid-mid:#ce9a39;--solid-dark:#64401a;--reflect:#b18a3666;
+  --letter:#292012;--letter-shadow:0 1px 2px #fff2c183,0 0 11px #ffd865dd,0 0 16px #edb85152;
+}
+#kv79Gallery .kv79-stage[data-element="S"]{
+  --solid-light:#fff2a3;--solid-mid:#dbc742;--solid-dark:#766323;--reflect:#baac3b46;
+  --letter:#32290a;--letter-shadow:0 0 11px #f8e382d9,0 1px 2px #f8e3829b;
+}
+#kv79Gallery .kv79-stage[data-element="C"],
+#kv79Gallery .kv79-stage[data-element="Si"]{
+  --solid-light:#a2b4c4;--solid-mid:#4c5868;--solid-dark:#171d25;
+  --letter:#f7fcff;
+}
+
+/* An inner specimen mounts as an extra child in the true 3D cube.
+   Its planes follow every rotation; faces above remain transparent and labelled. */
+#kv79Gallery .kv82-specimen{
+  display:none;position:absolute;box-sizing:border-box;pointer-events:none;
+  transform-style:preserve-3d;transform-origin:center;
+}
+#kv79Gallery .kv82-specimen::before,#kv79Gallery .kv82-specimen::after{
+  content:"";position:absolute;pointer-events:none;box-sizing:border-box;transform-origin:center;
+}
+#kv79Gallery .kv79-stage:is([data-specimen="liquid"],[data-specimen="bromine"],[data-element="Hg"],[data-element="Br"]) .kv82-specimen{
+  display:block;
+  left:12%;right:12%;top:53%;height:43%;
+  transform:translateY(calc(var(--size)*.13)) rotateX(46deg);
+  border:1px solid #f8fcff87;border-radius:49% 52% 45% 48% / 54% 45% 56% 43%;
+  background:
+    radial-gradient(ellipse at 40% 30%,var(--liquid-light) 0 4%,transparent 11%),
+    radial-gradient(ellipse at 64% 64%,#06101738 0 18%,transparent 47%),
+    linear-gradient(169deg,var(--liquid-light) 7%,var(--liquid-mid) 24%,var(--liquid-dark) 43%,var(--liquid-light) 53%,var(--liquid-mid) 60%,var(--liquid-dark) 93%);
+  box-shadow:0 1px 4px #f6ffffbf,inset 0 2px 1px #fff9,inset 0 -6px 4px var(--liquid-dark),0 0 17px var(--reflect);
+}
+#kv79Gallery .kv79-stage:is([data-specimen="liquid"],[data-specimen="bromine"],[data-element="Hg"],[data-element="Br"]) .kv82-specimen::before{
+  width:31%;height:43%;top:9%;left:21%;transform:translateZ(12px) rotate(-12deg);
+  border-radius:50%;background:radial-gradient(ellipse at 32% 21%,#fff 0 8%,var(--liquid-light) 11%,var(--liquid-mid) 37%,var(--liquid-dark) 63%,var(--liquid-light) 83%,#242831 96%);
+  box-shadow:1px 2px 3px #10151f8f,0 0 5px #c2d4ef5c;
+}
+#kv79Gallery .kv79-stage:is([data-specimen="liquid"],[data-specimen="bromine"],[data-element="Hg"],[data-element="Br"]) .kv82-specimen::after{
+  width:21%;height:31%;top:32%;right:18%;transform:translateZ(8px);
+  border-radius:50%;background:radial-gradient(ellipse at 32% 17%,#fff 0 6%,var(--liquid-light) 9%,var(--liquid-mid) 36%,var(--liquid-dark) 63%,var(--liquid-light) 84%,#30343d 98%);
+  box-shadow:2px 3px 4px #0a0f1ab3;
+}
+#kv79Gallery .kv79-stage:is([data-element="Cl"],[data-element="F"],[data-specimen="chlorine"],[data-specimen="fluorine"],[data-specimen="gas-color"]) .kv82-specimen{
+  display:block;inset:8% 7%;
+  border-radius:43%;
+  opacity:.94;
+  background:
+    radial-gradient(ellipse at 24% 45%,color-mix(in srgb,var(--gas-soft) 61%,transparent) 0,transparent 52%),
+    radial-gradient(ellipse at 79% 16%,color-mix(in srgb,var(--gas-mid) 73%,transparent),transparent 47%),
+    radial-gradient(ellipse at 63% 81%,var(--gas-dark) 0,transparent 70%);
+  filter:blur(6px);
+}
+#kv79Gallery .kv79-stage:is([data-element="Cl"],[data-element="F"],[data-specimen="chlorine"],[data-specimen="fluorine"],[data-specimen="gas-color"]) .kv82-specimen::before{
+  inset:3% 1%;transform:rotateY(61deg);
+  background:radial-gradient(ellipse at 41% 70%,var(--gas-mid),transparent 55%),radial-gradient(ellipse at 66% 36%,var(--gas-soft),transparent 52%);
+}
+#kv79Gallery .kv79-stage:is([data-element="Cl"],[data-element="F"],[data-specimen="chlorine"],[data-specimen="fluorine"],[data-specimen="gas-color"]) .kv82-specimen::after{
+  inset:5%;transform:translateZ(calc(var(--size)*.19));
+  opacity:.62;background:radial-gradient(ellipse at 47% 45%,var(--gas-mid),transparent 63%);
+}
+#kv79Gallery .kv79-stage:is([data-specimen="metal"],[data-specimen="solid"],[data-specimen="crystal"],[data-element="Cu"],[data-element="Au"],[data-element="S"],[data-element="C"],[data-element="Si"]) .kv82-specimen{
+  display:block;left:14%;right:14%;top:35%;bottom:18%;
+  transform:translateZ(calc(var(--size)*.06)) rotateY(-9deg) rotateZ(-7deg);
+  background:
+    repeating-linear-gradient(113deg,#ffffff1a 0 1px,transparent 2px 7px,#311b1524 8px,transparent 9px 11px),
+    linear-gradient(123deg,var(--solid-dark) 0%,var(--solid-mid) 18%,var(--solid-light) 34%,var(--solid-mid) 62%,var(--solid-light) 75%,var(--solid-dark) 96%);
+  border:1px solid color-mix(in srgb,var(--solid-light) 88%,transparent);
+  border-radius:4px 10px 3px 6px;
+  box-shadow:inset 0 1px 6px var(--solid-light),inset -4px -5px 9px var(--solid-dark),0 0 20px var(--reflect);
+}
+#kv79Gallery .kv79-stage:is([data-specimen="metal"],[data-specimen="solid"],[data-specimen="crystal"],[data-element="Cu"],[data-element="Au"],[data-element="S"],[data-element="C"],[data-element="Si"]) .kv82-specimen::before{
+  inset:auto 0 100% 0;height:36%;transform:rotateX(63deg);transform-origin:bottom;
+  border-radius:7px 8px 2px 2px;border:1px solid var(--solid-light);
+  background:linear-gradient(130deg,var(--solid-dark),var(--solid-light) 44%,var(--solid-mid));
+}
+#kv79Gallery .kv79-stage:is([data-specimen="metal"],[data-specimen="solid"],[data-specimen="crystal"],[data-element="Cu"],[data-element="Au"],[data-element="S"],[data-element="C"],[data-element="Si"]) .kv82-specimen::after{
+  inset:0 100% 0 auto;width:27%;transform:rotateY(65deg);transform-origin:right;
+  border:1px solid color-mix(in srgb,var(--solid-light) 57%,transparent);
+  background:linear-gradient(160deg,var(--solid-dark),var(--solid-mid),var(--solid-dark));
+}
+
+@media(max-width:650px){
+  #kv79Gallery .kv79-stage{--size:clamp(132px,44vw,172px);perspective:730px}
+  #kv79Gallery .kv79-face strong{font-size:calc(var(--size)*.43)}
+  #kv79Gallery .kv79-stage-hint{font-size:.65rem}
+}
+
+/* Colorless gases use only faint lighting to avoid implying a colored specimen. */
+#kv79Gallery .kv79-stage[data-specimen="gas"] .kv82-specimen{
+  display:block;inset:10%;
+  background:radial-gradient(ellipse at 48% 58%,#cbd9e915,#abc1d406 49%,transparent 69%);
+}
+#kv79Gallery .kv79-stage[data-specimen="gas"] .kv84-matter{
+  position:absolute;inset:9% 3%;border-radius:50%;
+  transform:rotateY(62deg);background:radial-gradient(ellipse at 45% 42%,#d7edfc15,transparent 68%);
+}
+#kv79Gallery .kv79-stage[data-specimen="gas"] .kv84-matter-mid{transform:rotateY(-65deg) translateZ(-8px)}
+#kv79Gallery .kv79-stage[data-specimen="gas"] .kv84-matter-back{transform:rotateY(27deg) translateZ(-30px)}
+#kv79Gallery .kv79-stage[data-specimen="gas"]:is([data-element="Cl"],[data-element="F"]) .kv82-specimen{
+  background:
+    radial-gradient(ellipse at 24% 45%,color-mix(in srgb,var(--gas-soft) 64%,transparent) 0,transparent 54%),
+    radial-gradient(ellipse at 79% 16%,color-mix(in srgb,var(--gas-mid) 75%,transparent),transparent 48%),
+    radial-gradient(ellipse at 63% 81%,var(--gas-dark) 0,transparent 70%);
+}
+#kv79Gallery .kv79-stage[data-specimen="gas"]:is([data-element="Cl"],[data-element="F"]) .kv84-matter{
+  background:
+    radial-gradient(ellipse at 25% 57%,color-mix(in srgb,var(--gas-dark) 84%,transparent),transparent 70%),
+    radial-gradient(ellipse at 66% 42%,color-mix(in srgb,var(--gas-soft) 68%,transparent),transparent 58%);
+}
+#kv79Gallery .kv79-stage:is([data-specimen="liquid"],[data-specimen="bromine"]) .kv84-matter{
+  position:absolute;left:42%;top:16%;width:17%;height:30%;
+  border-radius:50%;transform:translateZ(9px);
+  background:radial-gradient(ellipse at 31% 21%,#fff 0 4%,var(--liquid-light) 32%,var(--liquid-mid) 50%,var(--liquid-dark) 73%,var(--liquid-light) 92%);
+  box-shadow:1px 1px 3px var(--liquid-dark);
+}
+#kv79Gallery .kv79-stage:is([data-specimen="liquid"],[data-specimen="bromine"]) .kv84-matter-mid{left:64%;top:18%;width:10%;height:16%;transform:translateZ(13px)}
+#kv79Gallery .kv79-stage:is([data-specimen="liquid"],[data-specimen="bromine"]) .kv84-matter-back{left:22%;top:61%;width:12%;height:20%;transform:translateZ(6px)}
+#kv79Gallery .kv79-stage:is([data-specimen="metal"],[data-specimen="solid"]) .kv84-matter{
+  position:absolute;inset:2px 5%;opacity:.49;
+  transform:translateZ(1px);
+  background:linear-gradient(156deg,transparent 23%,var(--solid-light) 38%,transparent 42% 60%,var(--solid-dark) 74%,transparent 89%);
+  mix-blend-mode:screen;
+}
+#kv79Gallery .kv79-stage:is([data-specimen="metal"],[data-specimen="solid"]) .kv84-matter-mid{opacity:.4;transform:translateZ(2px) rotate(-12deg)}
+#kv79Gallery .kv79-stage:is([data-specimen="metal"],[data-specimen="solid"]) .kv84-matter-back{opacity:.22;transform:translateZ(-2px) rotate(9deg)}
+#kv79Gallery .kv79-stage[data-specimen="unknown"] .kv82-specimen{display:none}
+
+/* The center symbol overlays bright material; corner data stay legible against dark glass. */
+#kv79Gallery .kv79-stage:is([data-element="Cu"],[data-element="Au"],[data-element="S"]) .kv79-face small{
+  color:#fff1da;text-shadow:0 1px 3px #0c1115;
+}
