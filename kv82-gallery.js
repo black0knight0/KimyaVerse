@@ -111,7 +111,9 @@
     gallery.after(explorer);
     intro.tabIndex=-1;
     function jumpToOrbitals(){
-      intro.focus({preventScroll:true});explorer.scrollIntoView({block:'start',behavior:'auto'});
+      window.KV85Studio?.openCategory('orbitals',{scroll:true});
+      intro.focus({preventScroll:true});
+      if(!window.KV85Studio)explorer.scrollIntoView({block:'start',behavior:'auto'});
     }
     function projection([x,y,z]) {
       const h=Math.cos(yaw)*x+Math.sin(yaw)*z;

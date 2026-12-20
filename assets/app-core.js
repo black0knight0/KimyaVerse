@@ -48,7 +48,7 @@ if(id==='lab'){
 }
 if(id==='kv23-practice' && typeof window.kv23ReturnHome==='function') window.kv23ReturnHome();
 if(id==='kv33-studio') document.querySelector('#kv33-studio [data-kv33-tab="reader"]')?.click();
-if(id==='models') document.querySelector('#modelTabs button')?.click();
+if(id==='models'&&!window.KV85Studio) document.querySelector('#modelTabs button')?.click();
 document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav [data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));window.scrollTo({top:0,behavior:'instant'});if(id==='academy')renderTopics();if(id==='games'){if(!document.querySelector('#gameCards [data-game], #gameCards #kv47Games'))renderGameCards();if($('gamesLevel'))$('gamesLevel').textContent=state.grade+'. Sınıf';}if(id==='badges')renderBadges();if(id==='account')renderProfile();if(id==='models')setTimeout(fitModel,60);syncModelAnimation()}
 document.querySelectorAll('nav [data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 const FEATURES=[['◈','Akademi','Dersleri öğren','academy'],['◇','Oyunlar','Bilgini test et','games'],['⚗','Laboratuvar','Deneyleri uygula','lab'],['⬡','3D Modeller','Modelleri döndür','models'],['✦','Rozetler','Başarıları keşfet','badges']];
@@ -178,7 +178,7 @@ function kv33OrbitalSurface(w,h){
 let kvModelLastFrame=0;
 let modelFrame=null;
 function syncModelAnimation(){
- const visible=!document.hidden&&$('models')?.classList.contains('active');
+ const visible=!document.hidden&&$('models')?.classList.contains('active')&&(!window.KV85Studio||window.KV85Studio.canvasVisible());
  if(visible&&modelFrame===null)modelFrame=requestAnimationFrame(modelDraw);
  if(!visible&&modelFrame!==null){cancelAnimationFrame(modelFrame);modelFrame=null}
 }

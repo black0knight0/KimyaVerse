@@ -37,3 +37,17 @@
 #models .kv82-orbit-layout.kv84-occupancy-only{grid-template-columns:1fr}
 #models .kv82-orbit-screen[hidden]{display:none!important}
 #models .kv82-orbit-boxes{flex-wrap:wrap}
+
+/* Category tabs replace the old jump links; inactive panes are never stacked. */
+#models #modelTabs[hidden],#models .kv85-model-pane[hidden],#models #kv84OtherModels>h2[hidden]{display:none!important}
+#models .kv85-model-categories{scroll-margin-top:116px;display:flex;flex-wrap:wrap;gap:.55rem;margin:8px 0 18px}
+#models .kv85-model-categories button{min-height:44px;font:650 .85rem/1.24 system-ui;border-radius:11px;padding:.55rem .85rem;color:#dfe8ff;background:#182744;border:1px solid #435b81}
+#models .kv85-model-categories button.sel{color:#fff;border-color:#a793e5;background:linear-gradient(125deg,#654ba7,#3d6099);box-shadow:inset 0 1px #c3b9ff58}
+#models .kv85-model-categories button:focus-visible{outline:2px solid #e4d4ff;outline-offset:2px}
+#models .kv85-model-pane{min-width:0}
+#models .kv85-model-pane :is(#kv79Gallery,#kv82Orbital,#kv83Tools,#kv84OtherModels){margin-top:0}
+#models .kv85-model-pane #kv79Gallery .kv79-header small{display:none}
+#models .kv85-model-detail{margin-top:12px;border:1px solid #364b76;border-radius:12px;padding:.66rem .82rem;background:#172644}
+#models .kv85-model-detail summary{cursor:pointer;min-height:34px;padding:.3rem 0;color:#d7e6ff;font-weight:700}
+#models .kv85-model-detail[open] #kv84OtherModels{margin-top:.6rem}
+@media(max-width:550px){#models .kv85-model-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#models .kv85-model-categories button{min-height:45px;font-size:.73rem;padding:.42rem .2rem;white-space:normal}}
