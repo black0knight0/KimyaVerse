@@ -66,35 +66,77 @@
   }
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   const arc=(r,y,a)=>[Math.sin(a)*r,y,Math.cos(a)*r];
+  // The first six instrument profiles use explicit inner and outer walls. The
+  // extra instruments retain their authored profiles and share this optical model.
+  // These silhouettes are illustrative, not workshop or calibration dimensions.
+  const silhouettes = {
+    beher:[[-.79,0],[-.79,.65],[-.785,.707],[-.767,.741],[-.74,.761],[-.69,.77],[.60,.834],[.658,.84],[.682,.859],[.703,.858],[.715,.841],[.716,.821],[.704,.801],[.687,.792],[.66,.794],[-.657,.724],[-.682,.703],[-.698,.653],[-.701,0]],
+    joje:[[-.937,0],[-.938,.37],[-.924,.473],[-.889,.548],[-.826,.605],[-.747,.651],[-.657,.674],[-.547,.665],[-.443,.629],[-.35,.568],[-.257,.484],[-.178,.383],[-.099,.28],[-.038,.19],[.011,.14],[.067,.125],[.88,.125],[.936,.135],[.962,.153],[.982,.151],[.995,.137],[.993,.115],[.975,.099],[.946,.099],[.897,.093],[.072,.093],[-.012,.109],[-.071,.15],[-.133,.225],[-.216,.328],[-.307,.428],[-.398,.513],[-.496,.575],[-.597,.613],[-.694,.617],[-.789,.573],[-.845,.499],[-.875,.388],[-.882,0]],
+    erlen:[[-.784,0],[-.784,.675],[-.78,.725],[-.759,.761],[-.729,.776],[-.696,.778],[.147,.435],[.234,.377],[.315,.303],[.381,.246],[.462,.221],[.715,.221],[.758,.231],[.785,.249],[.813,.246],[.825,.23],[.824,.209],[.807,.191],[.774,.184],[.466,.185],[.396,.207],[.333,.252],[.244,.331],[.151,.391],[-.682,.733],[-.711,.721],[-.733,.67],[-.734,0]],
+    mezur:[[-.99,0],[-.99,.475],[-.976,.49],[-.93,.49],[-.901,.478],[-.884,.434],[-.878,.292],[-.855,.249],[-.809,.238],[.807,.238],[.87,.242],[.899,.264],[.924,.281],[.948,.27],[.952,.248],[.944,.226],[.919,.211],[.868,.203],[-.807,.203],[-.824,.182],[-.83,0]],
+    buret:[[-1.047,.021],[-1.035,.03],[-.99,.043],[-.878,.065],[-.8,.087],[-.746,.11],[-.652,.109],[.904,.109],[.964,.116],[.998,.133],[1.026,.134],[1.04,.119],[1.039,.099],[1.015,.085],[.968,.083],[-.649,.083],[-.741,.08],[-.822,.056],[-.983,.022],[-1.047,.012]],
+    pipet:[[-1.014,.019],[-.989,.028],[-.91,.04],[-.514,.057],[-.396,.063],[-.308,.083],[-.259,.125],[-.215,.18],[-.158,.226],[-.09,.244],[-.009,.249],[.078,.24],[.15,.218],[.218,.178],[.271,.125],[.327,.077],[.403,.062],[.902,.062],[.946,.067],[.973,.065],[.984,.054],[.984,.045],[.971,.041],[.936,.043],[.405,.044],[.331,.053],[.269,.097],[.216,.15],[.146,.188],[.072,.208],[-.009,.217],[-.091,.212],[-.155,.194],[-.214,.145],[-.264,.099],[-.311,.058],[-.407,.045],[-.908,.024],[-1.014,.009]]
+  };
   function mesh(tool,high){
-    const glassSegments=high?84:36;
-    const faces=[], rims=[], guides=[];
-    const highY=Math.max(...tool.profile.map(([y])=>y)),lowY=Math.min(...tool.profile.map(([y])=>y));
-    const lip=tool.profile.findIndex(([y])=>y===highY);
-    const baseRadius=Math.max(...tool.profile.filter(([y])=>y<=lowY+.06).map(([,r])=>r));
+    const profile=silhouettes[tool.id]||tool.profile;
+    const segments=high?76:40,faces=[],rims=[];
+    const highY=Math.max(...profile.map(([y])=>y)),lowY=Math.min(...profile.map(([y])=>y));
+    const crown=profile.findIndex(([y])=>y===highY);
+    const baseRadius=Math.max(...profile.filter(([y])=>y<=lowY+.06).map(([,r])=>r));
+    const maxRadius=Math.max(...profile.map(([,r])=>r));
+    const bore=tool.id==='cam-huni'||tool.id==='buret'||tool.id==='pipet'||tool.id==='dereceli-pipet';
     function pt(r,y,a){
-      // Shape the mouth, not the whole cylinder, into the pour spout.
-      const nose = tool.spout && y>.55 ? Math.pow(Math.max(0,Math.cos(a)),15)*(tool.id==='beher'?.15:.12)*clamp((y-.55)*9,0,1) : 0;
-      return arc(r+nose,y,a);
+      let radius=r;
+      if(tool.spout){
+        const rise=tool.id==='beher'?clamp((y-.56)/.13,0,1):clamp((y-.79)/.16,0,1);
+        radius+=Math.pow(Math.max(0,Math.cos(a)),16)*(tool.id==='beher'?.17:.105)*rise;
+      }
+      if(tool.id==='mezur'&&y<-.86){
+        const angle=((a+Math.PI/6)%(Math.PI/3))-Math.PI/6;
+        const hex=Math.cos(Math.PI/6)/Math.cos(angle);
+        radius*=1-(1-hex)*clamp((-.86-y)/.06,0,1);
+      }
+      return arc(radius,y,a);
     }
-    for(let i=1;i<tool.profile.length;i++){
-      const [y1,r1]=tool.profile[i-1],[y2,r2]=tool.profile[i];
-      for(let j=0;j<glassSegments;j++){
-        const a=j*THREE/glassSegments,b=(j+1)*THREE/glassSegments;
-        faces.push({p:[pt(r1,y1,a),pt(r1,y1,b),pt(r2,y2,b),pt(r2,y2,a)],normal:(a+b)/2,inner:i>lip,level:(y1+y2)/2});
+    const rings=profile.map(([y,r])=>Array.from({length:segments+1},(_,j)=>pt(r,y,j*THREE/segments)));
+    for(let i=1;i<rings.length;i++){
+      const [y1,r1]=profile[i-1],[y2,r2]=profile[i];
+      const dy=y2-y1,dr=r2-r1,len=Math.hypot(dy,dr)||1,level=(y1+y2)/2;
+      const trim=tool.trims?.find(([bottom,top])=>level>=bottom&&level<=top);
+      for(let j=0;j<segments;j++){
+        const a=(j+.5)*THREE/segments;
+        faces.push({p:[rings[i-1][j],rings[i-1][j+1],rings[i][j+1],rings[i][j]],a,radial:dy/len,ny:-dr/len,inner:i>crown,level,trim,r:(r1+r2)/2});
       }
     }
-    for(let i=0;i<tool.profile.length;i++){
-      const [y,r]=tool.profile[i];
-      if(r<.04)continue;
-      const atMouth=y>=highY-.05;
-      const atFoot=y<=lowY+.038&&r>=baseRadius*.87;
-      if(!atMouth&&!atFoot)continue;
-      rims.push(Array.from({length:glassSegments+1},(_,j)=>pt(r,y,j*THREE/glassSegments)));
+    // Select the widest and innermost mouth rings rather than drawing every bevel.
+    function rim(pick,kind){
+      if(pick<0||rims.some(x=>x.i===pick))return;
+      rims.push({i:pick,kind,points:rings[pick]});
     }
-    for(const [y,r,label] of tool.lines) guides.push({y,r,label});
-    return {faces,rims,guides};
+    const mouth=profile.map(([y,r],i)=>({y,r,i})).filter(({y,r})=>y>=highY-.07&&r>.017);
+    if(mouth.length&&!tool.trims?.some(([lo,hi])=>highY>=lo&&highY<=hi)){
+      rim(mouth.reduce((best,x)=>x.r>best.r?x:best).i,'mouth');
+      const inside=mouth.filter(({i})=>i>crown);
+      if(inside.length)rim(inside.reduce((best,x)=>x.r<best.r?x:best).i,'inner');
+    }
+    if(baseRadius>.25&&tool.id!=='saat-cami'){
+      const foot=profile.findIndex(([y,r])=>y<=lowY+.06&&r>=baseRadius*.96);
+      rim(foot,'foot');
+    }
+    if(bore){
+      const port=profile.findIndex(([y,r])=>y<=lowY+.035&&r>.015);
+      rim(port,'inner');
+    }
+    return {faces,rims,guides:tool.lines.map(([y,r,label])=>({y,r,label})),highY,lowY,maxRadius};
   }
+  const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+  const hueWrap=angle=>Math.atan2(Math.sin(angle),Math.cos(angle));
+  const lightBar=(x,center,width)=>Math.exp(-((x-center)*(x-center))/(width*width));
+  const glassColor=(amber,blue,glint)=>{
+    const base=amber?[171,101,40]:blue?[132,203,234]:[140,194,224];
+    const bright=amber?[255,226,178]:[237,251,255];
+    return base.map((n,i)=>Math.round(n+(bright[i]-n)*glint)).join(' ');
+  };
 
   function mount(){
     const root=document.getElementById('models');
@@ -189,68 +231,129 @@
         ctx.beginPath();
         points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
       }
-      // Soft contact shadow and colored, seamless glass. No instrument-specific
-      // grid or HUD: the backdrop is the shared KimyaVerse modelview.
-      ctx.save();
-      ctx.translate(fx,fy+Math.min(s*.91,height*.38));
-      ctx.scale(1,.2);
-      const reflection=ctx.createRadialGradient(0,0,1,0,0,s*1.23);
-      reflection.addColorStop(0,'#070d26b0');reflection.addColorStop(1,'#070d2600');
-      ctx.fillStyle=reflection;ctx.fillRect(-s*1.23,-s*1.23,s*2.46,s*2.46);
-      ctx.restore();
-      const faces=baked.faces.map(({p,normal,inner,level})=>({p:p.map(project),normal,inner,level}));
-      const pale=academic.checked?212:249;
-      const hue=Number.isFinite(tool.tone)?tool.tone:pale;
-      function depth(f){return f.p.reduce((v,p)=>v+p.depth,0)/4}
-      faces.sort((a,b)=>depth(a)-depth(b));
-      for(const f of faces){
-        const lighting=f.normal+yaw;
-        const spec=Math.pow(Math.max(0,Math.sin(lighting+.64)),13);
-        const back=Math.pow(Math.max(0,-Math.sin(lighting-.42)),7);
-        const opacity=(f.inner?.026:.09)+spec*(f.inner?.12:.34)+back*(f.inner?.025:.12);
-        const brightness=68+spec*30+back*11;
-        line(f.p);ctx.closePath();
-        const trim=tool.trims?.find(([bottom,top])=>f.level>=bottom&&f.level<=top);
-        const material=trim?trim.slice(2):tool.glassTone;
-        if(material){
-          const ratio=Math.min(1,.25+spec*.64+back*.16);
-          const rgb=material.map(color=>[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)));
-          const mixed=rgb[0].map((v,i)=>Math.round(v*ratio+rgb[1][i]*(1-ratio))).join(' ');
-          ctx.fillStyle='rgb('+mixed+' / '+(trim?Math.min(1,.65+spec*.35):opacity)+')';
-          ctx.strokeStyle='rgb('+mixed+' / '+(trim ? .45 : Math.min(.12,opacity*.29))+')';
-        }else{
-          ctx.fillStyle='hsla('+hue+' 76% '+brightness+'% / '+opacity+')';
-          ctx.strokeStyle='hsla('+hue+' 60% '+brightness+'% / '+Math.min(.12,opacity*.29)+')';
+      // Ground the model without painting over the shared dark studio background.
+      const floating=['buret','pipet','dereceli-pipet','damlalik','cam-huni'].includes(tool.id);
+      const foot=project([0,baked.lowY,0]);
+      const shadowY=clamp(foot.y+(floating?s*.075:4),height*.56,height-12);
+      const spread=s*(baked.maxRadius*.96+.2);
+      ctx.save();ctx.translate(foot.x,shadowY);ctx.scale(1,.22);
+      const contact=ctx.createRadialGradient(0,0,2,0,0,spread);
+      contact.addColorStop(0,'rgba(3,10,28,'+(floating?.24:.57)+')');
+      contact.addColorStop(.55,'rgba(4,11,29,'+(floating?.15:.27)+')');
+      contact.addColorStop(1,'#070d2600');ctx.fillStyle=contact;
+      ctx.fillRect(-spread,-spread,spread*2,spread*2);ctx.restore();
+
+      const amber=Boolean(tool.glassTone),matte=academic.checked;
+      const surface=baked.faces.map(face=>{
+        const p=face.p.map(project);
+        const depth=(p[0].depth+p[1].depth+p[2].depth+p[3].depth)/4;
+        return {face,p,depth};
+      });
+      surface.sort((a,b)=>a.depth-b.depth);
+      const paintRims=near=>{
+        for(const rim of baked.rims){
+          const path=rim.points.map(project);
+          const center=rim.points[0][1]*sp;
+          const strength=rim.kind==='mouth'?.9:rim.kind==='foot'?.62:.54;
+          ctx.lineJoin='round';ctx.lineCap='round';
+          for(let i=1;i<path.length;i++){
+            const p0=path[i-1],p1=path[i];
+            if(((p0.depth+p1.depth)*.5>=center)!==near)continue;
+            const t=hueWrap((i-.5)*THREE/(path.length-1)+yaw);
+            const flare=lightBar(t,-.75,.42)*.28+lightBar(t,1,.32)*.18;
+            const tone=glassColor(amber,matte,near?.88:.48);
+            ctx.strokeStyle='rgb('+tone+' / '+Math.min(.95,(near?.63:.27)*strength+flare)+')';
+            ctx.lineWidth=(rim.kind==='mouth'?2.0:1.21)*clamp(s/128,.65,1.08);
+            line([p0,p1]);ctx.stroke();
+          }
         }
-        ctx.fill();
-        // A matching stroke closes subpixel gaps without drawing a visible wire mesh.
-        ctx.lineWidth=.65;ctx.stroke();
+        ctx.lineCap='butt';ctx.lineJoin='miter';
+      };
+      function stopcock(){
+        const center=[0,-.77,0];
+        const joint=(x0,x1,thickness,palette)=>{
+          const p0=project([x0,center[1],0]),p1=project([x1,center[1],0]);
+          const ux=p1.x-p0.x,uy=p1.y-p0.y,length=Math.hypot(ux,uy)||1,px=-uy/length,py=ux/length;
+          const x=(p0.x+p1.x)/2,y=(p0.y+p1.y)/2,t=thickness/2;
+          const shade=ctx.createLinearGradient(x-px*t,y-py*t,x+px*t,y+py*t);
+          shade.addColorStop(0,palette[0]);shade.addColorStop(.38,palette[1]);shade.addColorStop(1,palette[2]);
+          ctx.lineWidth=thickness;ctx.strokeStyle=shade;ctx.lineCap='round';line([p0,p1]);ctx.stroke();
+        };
+        joint(-.27,.31,Math.max(6,s*.115),['#3c80b1','#b5e2f6','#235779']);
+        joint(.28,.34,Math.max(8,s*.151),['#18567c','#82cdf8','#143555']);
+        const a=project([.34,-.87,0]),b=project([.34,-.67,0]);
+        const g=ctx.createLinearGradient(a.x-5,a.y,a.x+5,a.y);
+        g.addColorStop(0,'#2870aa');g.addColorStop(.45,'#8bc9e6');g.addColorStop(1,'#2a5888');
+        ctx.strokeStyle=g;ctx.lineWidth=Math.max(5,s*.066);line([a,b]);ctx.stroke();ctx.lineCap='butt';
       }
-      for(const r of baked.rims){
-        line(r.map(project));ctx.strokeStyle=academic.checked?'#d4e9ff80':'#e3d8ff78';ctx.lineWidth=1.1;ctx.stroke();
+      if(tool.id==='buret'&&sy>0)stopcock();
+      paintRims(false);
+      function shade(f,t) {
+        const c=Math.cos(t);
+        const viewing=Math.abs(f.radial*c*cp+f.ny*sp);
+        const fresnel=(1-clamp(viewing,0,1))**2.4;
+        // Large bright cards reflect as strips; the far side remains visible through the wall.
+        const near=c*cp+(f.level/(Math.max(.25,baked.highY-baked.lowY)))*sp>-.05;
+        const hard=near?lightBar(t,-.80,.115):lightBar(t,2.31,.20)*.37;
+        const broad=near?lightBar(t,-.69,.34):lightBar(t,-2.47,.47)*.55;
+        const second=near?lightBar(t,.89,.17):lightBar(t,-2.10,.20)*.36;
+        const body=Math.min(1,Math.abs(f.radial)*.84+.16);
+        const inner=f.inner?.62:1;
+        const glint=clamp(.14+hard*.64+broad*.32+second*.49+fresnel*.39,0,1);
+        let opacity=inner*(.031+.103*fresnel+body*(hard*.22+broad*.14+second*.108));
+        if(amber)opacity=clamp(opacity*1.13+.047*body,0,.55);
+        if(Math.abs(f.radial)<.38&&f.level<baked.lowY+.13)opacity+=inner*.055;
+        if(!near)opacity*=.81;
+        let tone=glassColor(amber,matte,glint);
+        if(f.trim){
+          const [bright,dark]=f.trim.slice(2).map(rgb);
+          const blend=clamp(.18+broad*.52+fresnel*.19+second*.11,0,1);
+          tone=bright.map((n,i)=>Math.round(dark[i]+(n-dark[i])*blend)).join(' ');
+          opacity=f.inner?.45:.96;
+        }
+        return {tone,opacity,reflection:hard+broad+second+fresnel*.23};
       }
-      if(tool.id==='buret'){
-        line([project([-.3,-.77,0]),project([.28,-.77,0])]);
-        ctx.lineWidth=Math.max(6,s*.115);ctx.lineCap='round';ctx.strokeStyle='#47a2e4';ctx.stroke();
-        line([project([.23,-.88,0]),project([.23,-.66,0])]);
-        ctx.lineWidth=Math.max(5,s*.072);ctx.strokeStyle='#b2eaff';ctx.stroke();ctx.lineCap='butt';
+      const cssColor=({tone,opacity})=>'rgb('+tone+' / '+opacity+')';
+      for(const {p,face:f} of surface){
+        const t=hueWrap(f.a+yaw),color=shade(f,t);
+        let fill=cssColor(color);
+        // Interpolate the strong reflections across a projected facet to keep
+        // the contact highlights smooth without raising the mesh count on phones.
+        if(high&&!f.trim&&color.reflection>.17){
+          const ax=(p[0].x+p[3].x)/2,ay=(p[0].y+p[3].y)/2;
+          const bx=(p[1].x+p[2].x)/2,by=(p[1].y+p[2].y)/2;
+          if(Math.abs(ax-bx)+Math.abs(ay-by)>.65){
+            const da=Math.PI/76;
+            const smooth=ctx.createLinearGradient(ax,ay,bx,by);
+            smooth.addColorStop(0,cssColor(shade(f,hueWrap(t-da))));
+            smooth.addColorStop(.5,fill);
+            smooth.addColorStop(1,cssColor(shade(f,hueWrap(t+da))));
+            fill=smooth;
+          }
+        }
+        line(p);ctx.closePath();
+        ctx.fillStyle=fill;ctx.fill();
+        ctx.strokeStyle='rgb('+color.tone+' / '+Math.min(f.trim?.7:.067,color.opacity*.22)+')';
+        ctx.lineWidth=.54;ctx.stroke();
       }
+      paintRims(true);
+      if(tool.id==='buret'&&sy<=0)stopcock();
       // Graduations occupy a small painted arc on the front of the glass, never a billboard.
       for(const {r,y,label} of (labels.checked?baked.guides:[])){
         const pts=Array.from({length:9},(_,i)=>project(arc(r+.007,y,-.35+i*.088)));
         if(!pts.some(p=>p.depth>project([0,y,0]).depth))continue;
-        line(pts);ctx.lineWidth=1.4;ctx.strokeStyle='#e3f7f0d9';ctx.stroke();
+        line(pts);ctx.lineWidth=1.25;ctx.strokeStyle=amber?'#f9dfb7eb':'#e8fbffdc';ctx.stroke();
         const end=project(arc(r+.015,y,.42));
-        ctx.font='600 10px system-ui';ctx.textBaseline='middle';ctx.fillStyle='#d7eff1';
+        ctx.font='650 '+Math.round(clamp(s*.076,9,12))+'px system-ui';ctx.textBaseline='middle';ctx.fillStyle=amber?'#f8e2c1':'#dff6ff';
         ctx.fillText(label,end.x+6,end.y);
       }
-      if(labels.checked&&tool.lines.length>=3&&['buret','mezur'].includes(tool.id)){
+      if(labels.checked&&tool.lines.length>=3&&['buret','mezur','dereceli-pipet'].includes(tool.id)){
         for(let i=1;i<tool.lines.length;i++)for(let j=1,n=tool.id==='mezur'?(i===1?3:5):5;j<n;j++){
           const [y0,r]=tool.lines[i-1],[y1]=tool.lines[i];
           const y=y0+(y1-y0)*j/n;
           const p0=project(arc(r+.008,y,-.15)),p1=project(arc(r+.008,y,.2));
           if(p1.depth<=project([0,y,0]).depth)continue;
-          line([p0,p1]);ctx.lineWidth=.7;ctx.strokeStyle='#e3f7f099';ctx.stroke();
+          line([p0,p1]);ctx.lineWidth=.7;ctx.strokeStyle='#e1f5ff9c';ctx.stroke();
         }
       }
       const p=project(tool.marks[markIndex][1]);

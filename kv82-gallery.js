@@ -128,8 +128,7 @@
     select.addEventListener('change',()=>chooseAtom(+select.value));
     const resetButton=button('Açıyı sıfırla',reset);
     action.append(resetButton);
-    const sourceLink=el('a','Dizilim kaynağı: PubChem','kv84-orbit-source');sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';
-    explorer.append(intro,chooser,summary,zones,axisGroup,layout,sourceLink);
+    explorer.append(intro,chooser,summary,zones,axisGroup,layout);
     gallery.after(explorer);
     intro.tabIndex=-1;
     function projection([x,y,z]) {
@@ -185,7 +184,6 @@
       const config=configuration?.source?.replace(/\s*\(.*\)\s*$/,'').replace(/(\d[spdf])(\d+)/g,(_,a,b)=>a+superscript(b)).replace(/\]([^ ])/g,'] $1') || SHELLS.map(([label])=>counts[label]?label+superscript(counts[label]):'').filter(Boolean).join(' ');
       summary.replaceChildren(el('span',configuration?'Dizilim: '+config:'Dizilim verisi doğrulanamadı.'),el('span','Katmanlar: '+(shellLevels.join(' · ')||'—')));
       if(configuration?.predicted)summary.append(el('span','Kaynakta tahmin olarak işaretli'));
-      sourceLink.href='https://pubchem.ncbi.nlm.nih.gov/element/'+atomic;
       zones.replaceChildren(...SHELLS.filter(([label],i)=>counts[label]||(atomic<=20&&i<6)).map(([label,capacity])=>{
         const buttonNode=button('',()=>{
           shell=label;axis=-1;render();zones.querySelector('[data-shell="'+label+'"]')?.focus();

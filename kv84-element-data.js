@@ -244,10 +244,7 @@ function properties(d) {
   group.append(N('dt',label),value);list.append(group);
  }
  const note=N('p','Boş değerler kaynakta yoktur. Yoğunluk ve geçiş sıcaklıkları ölçüm koşullarına bağlıdır.','kv84-data-note');
- const reference=N('a','PubChem’de '+d.name+' verilerini aç');
- reference.href='https://pubchem.ncbi.nlm.nih.gov/element/'+d.z;
- reference.target='_blank';reference.rel='noopener noreferrer';
- section.append(list,note,reference);
+ section.append(list,note);
  return section;
 }
 

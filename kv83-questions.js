@@ -46,8 +46,7 @@
     for(const [n,label] of [[20,'20 soru'],[40,'40 soru'],[bank.length,'Tüm sorular ('+bank.length+')']]){const opt=e('option',label);opt.value=n;length.append(opt);}
     const description=e('p','Her turda sorular karışır, aynı soru o turda tekrar gelmez. Doğru yanıtı neden doğru olduğuyla birlikte görürsün.');
     startView.append(length,b('Başlat',()=>start(shuffle(bank).slice(0,+length.value),false)),description);
-    const source=e('a','MEB 9. sınıf Etkileşim teması','kv83-question-source');source.href='https://tymm.meb.gov.tr/kimya-dersi/unite/92';source.target='_blank';source.rel='noopener noreferrer';
-    host.append(startView,runArea,source);
+    host.append(startView,runArea);
     let run;
     function start(pool,retry){
       startView.hidden=true;run={pool,retry,index:0,score:0,missed:[]};draw();

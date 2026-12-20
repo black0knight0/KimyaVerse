@@ -75,20 +75,23 @@
    const hint=view.querySelector('.modeloverlay');
    if(hint)hint.textContent='Sürükle: döndür · Yakınlaştır: + / −';
  }
- function setupCanvasCard(root,picker,context){
+ function setupCanvasCard(root,picker,context,isTool){
    const card=root.querySelector('.kv90-facts'),overline=card?.querySelector('.kv90-overline');
    const title=card?.querySelector('.kv90-title'),text=title?.nextElementSibling;
    if(!card||!overline||!title||!text)return;
    card.classList.add('kv79-facts');
    const subtitle=el('p','kv91-subtitle'),body=el('div','kv86-element-context'),intro=el('div');
    const lead=el('h4'),rows=el('dl','kv79-properties');
-   intro.append(lead,text);body.append(intro);
+   const extra=el('div','kv92-study-note'),extraTitle=el('h4'),extraText=el('p');
+   extra.append(extraTitle,extraText);intro.append(lead,text);body.append(intro,extra);
    title.after(subtitle,body,rows);
    function refresh(){
      const {title:kind,lead:heading,props,subtitle:category}=context();
      const index=picker.selectedIndex;if(index<0)return;
      overline.textContent=kind.toLocaleUpperCase('tr-TR')+' '+String(index+1).padStart(3,'0')+' / '+picker.options.length;
      subtitle.textContent=category;lead.textContent=heading;
+     const study=window.KV92StudyNotes?.get(picker.value,isTool);
+     extra.hidden=!study;extraTitle.textContent=study?.[0]||'';extraText.textContent=study?.[1]||'';
      rows.replaceChildren(...props().flatMap(([a,b])=>b?[el('dt',null,a),el('dd',null,b)]:[]));
    }
    picker.addEventListener('change',refresh);
@@ -136,7 +139,7 @@
    for(const [root,picker,context] of [[legacy,legacyPick,legacyContext],[tools,toolsPick,toolsContext]]){
      const view=root.querySelector('.modelview'),settings=root.querySelector('.kv90-settings');
      if(!picker||!view||!settings)continue;
-     controlsForCanvas(root,picker,view,settings);setupCanvasCard(root,picker,context);footer(root,picker,context);
+     controlsForCanvas(root,picker,view,settings);setupCanvasCard(root,picker,context,root===tools);footer(root,picker,context);
    }
    const orbitPicker=orbit.querySelector('.kv82-orbit-chooser select'),orbitView=orbit.querySelector('.kv89-orbit-visual');
    if(orbitPicker&&orbitView&&orbit.kv91Motion){

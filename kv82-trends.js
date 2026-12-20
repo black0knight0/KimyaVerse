@@ -29,9 +29,8 @@
       const label=el('label','',name),select=el('select');
       select.onchange=()=>{selected[i]=Number(select.value);slot=1-i;redraw();};label.append(select);compare.append(label);return select;
     });
-    const source=el('a','kv82-trends-source');source.target='_blank';source.rel='noopener noreferrer';
     const note=el('p','kv82-trends-note');
-    block.append(header,modes,hint,scale,view,note,compare,report,source);host.prepend(block);
+    block.append(header,modes,hint,scale,view,note,compare,report);host.prepend(block);
     for(const [id,m] of Object.entries(metrics)){const b=el('button','',m.label);b.type='button';b.dataset.metric=id;b.onclick=()=>{if(key===id)return;key=id;selected=[...m.defaults];slot=1;redraw();};modes.append(b);}
     modes.append(showAll);
     function syncOptions(){
@@ -46,7 +45,7 @@
       showAll.setAttribute('aria-pressed',String(full));showAll.textContent=full?'İlk 20’ye dön':'118 elementi göster';
       view.classList.toggle('kv82-chart-full',full);
       note.textContent=full?'Tabloyu yana kaydır veya iki kutudan element seç. Kesik çizgili kutular için bu veri setinde değer yok.':'Tabloyu yana kaydır, bir sütuna dokun veya iki kutudan element seç. İlk 20 görünümünde geçiş grupları gösterilmez.';
-      hint.textContent=metric.hint;scale.textContent=metric.scale;source.textContent='Veri: '+metric.source;source.href=metric.url;
+      hint.textContent=metric.hint;scale.textContent=metric.scale;
       selectors.forEach((select,i)=>{select.value=selected[i];});
       const [a,b]=selected.map(z=>elements[z-1]);const v1=metric.data[a.z],v2=metric.data[b.z];
       const cards=selected.map(z=>el('span','',elements[z-1].sym+' · '+(metric.data[z]==null?'Veri yok':fmt.format(metric.data[z])+metric.unit)));

@@ -96,14 +96,13 @@
      const controls=orbital.querySelector('.kv82-orbit-actions'),layout=orbital.querySelector('.kv82-orbit-layout');
      const notes=orbital.querySelector('.kv82-orbit-notes'),summary=orbital.querySelector('.kv82-orbit-stats');
      const zones=orbital.querySelector('.kv82-orbit-zones'),axis=orbital.querySelector('.kv82-orbit-axis');
-     const source=orbital.querySelector('.kv84-orbit-source');
-     if(!pick||!view||!controls||!layout||!notes||!summary||!zones||!axis||!source)return;
+     if(!pick||!view||!controls||!layout||!notes||!summary||!zones||!axis)return;
      const upper=node('div','kv90-upper'),actions=node('div','kv90-actions');
      const options=node('div','kv90-settings'),shellLabel=node('p','kv90-control-label','Alt kabuk seç');
      const facts=node('section','kv90-facts'),data=node('div','kv90-orbital-data');
      pick.classList.add('kv90-pick');upper.append(pick,actions);
      placeData(actions,data,'kv90OrbitalFacts','Orbital verileri');
-     data.append(summary,source);facts.append(notes,data);
+     data.append(summary);facts.append(notes,data);
      options.append(shellLabel,zones,axis,controls);
      layout.replaceChildren(view,options,facts);
      layout.before(upper);

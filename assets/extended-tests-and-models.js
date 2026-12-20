@@ -166,7 +166,7 @@ function renderYks19(root,before){
  el.innerHTML=`<span class="kv18-lesson-kicker">12. SINIF · YKS ÇALIŞMA MERKEZİ</span><h2>YKS Kimya Provası</h2>
  <p>ÖSYM'nin yayımladığı TYT ve AYT kimya bölümlerinin soru sayıları esas alındı. Aşağıdaki sorular <b>KimyaVerse için özgün hazırlanmıştır</b>; gerçek çıkmış ÖSYM soruları değildir. TYT'de 7, AYT'de 13 kimya soruluk provalarla netini ölçebilirsin.</p>
  ${['TYT','AYT'].map(type=>`<div class="kv19-yks-group"><h3>${type} · ${type==='TYT'?'7':'13'} kimya soruluk provalar</h3><div class="kv19-yks-grid">${Array.from({length:12},(_,i)=>`<button type="button" class="kv19-yks-choice" data-yks-type="${type}" data-yks-form="${i+1}"><strong>Prova ${i+1}</strong><small>${type==='TYT'?'7':'13'} soru · Çözümlü cevaplar</small></button>`).join('')}</div></div>`).join('')}
- <div class="kv19-yks-source"><a href="https://www.osym.gov.tr/2026yks-tyt-ayt-ve-ydt-temel-soru-kitapciklari-ve-cevap-anahtarlari" target="_blank" rel="noopener noreferrer">ÖSYM 2026 çıkmış sorular ↗</a><a href="https://www.osym.gov.tr/2025yks-tyt-ayt-ve-ydt-temel-soru-kitapciklari-ve-cevap-anahtarlari" target="_blank" rel="noopener noreferrer">ÖSYM 2025 soruları ↗</a><a href="https://ogmmateryal.eba.gov.tr/yks-uc-adim?d=1&k=0&s=0&u=0" target="_blank" rel="noopener noreferrer">MEB 3 Adım YKS soru bankası ↗</a></div>`;
+`;
  before.before(el);
  el.querySelectorAll('[data-yks-type]').forEach(btn=>btn.onclick=()=>launchYks19(btn.dataset.yksType,+btn.dataset.yksForm));
 }
