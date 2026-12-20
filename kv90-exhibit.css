@@ -1,0 +1,73 @@
+/* Every studio tab uses the element atlas' reading order and display case. */
+#models .kv90-exhibit {
+  --exhibit-height: clamp(290px, 40vw, 445px);
+  min-width: 0;
+  padding: clamp(12px,2.4vw,23px);
+  border: 1px solid var(--study-border);
+  border-radius: var(--study-radius);
+  background: var(--study-panel);
+}
+#models .kv90-exhibit :is(#kv79Gallery,#kv82Orbital,#kv83Tools,#kv84OtherModels) {
+  min-width: 0; margin:0; padding:0; background:none; border:0; box-shadow:none;
+}
+#models .kv90-exhibit :is(.kv89-study-header,.kv79-header,.kv82-orbit-intro) { padding:0; margin:0 0 14px; }
+#models .kv90-exhibit #kv82Orbital { gap:0; }
+#models .kv90-exhibit .kv90-canvas-flow,
+#models .kv90-exhibit :is(.kv84-gallery-layout,.kv82-orbit-layout) {
+  display:grid; grid-template-columns:minmax(0,1fr)!important; gap:12px; align-items:start;
+}
+#models .kv90-exhibit :is(.kv79-detail,.kv90-upper,.kv89-orbit-visual) {
+  min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin:0; grid-row:auto;
+}
+#models .kv90-exhibit .kv90-pick {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:.35rem;
+  width:100%; margin:0; min-width:0; color:var(--study-muted); font:700 .86rem/1.3 system-ui;
+}
+#models .kv90-exhibit .kv90-pick select,
+#models .kv90-settings select {
+  display:block; width:100%; min-width:0; min-height:46px; margin:0; padding:10px 12px;
+  background:var(--study-well); color:var(--study-ink); border:1px solid #57516b; border-radius:9px;
+  font:650 .92rem/1.3 system-ui; color-scheme:dark;
+}
+#models .kv90-exhibit .kv90-actions {
+  display:flex; align-items:center; justify-content:flex-start; gap:8px; flex-wrap:wrap; padding:0; margin:0;
+}
+#models .kv90-exhibit .kv90-actions button { min-height:44px; max-width:100%; white-space:normal; }
+#models .kv90-exhibit .kv90-actions #kv55ModelAsk {
+  margin:0; background:#252338; color:var(--study-ink); border:1px solid #514666;
+  border-radius:8px; font:650 .82rem/1.2 system-ui; box-shadow:none; padding:9px 12px;
+}
+#models .kv90-exhibit .kv90-data-button[aria-expanded="true"] { background:#403151; border-color:#9c81c1; }
+#models .kv90-exhibit :is(.modelview,.kv90-view,.kv82-orbit-screen) {
+  width:100%; height:var(--exhibit-height); min-height:0; margin:0;
+}
+#models .kv90-exhibit .kv82-orbit-screen svg { max-height:calc(var(--exhibit-height) - 28px); }
+#models .kv90-exhibit :is(.kv90-facts,.kv79-facts) {
+  min-width:0; height:auto; max-height:none; overflow:visible; grid-row:auto;
+  background:var(--study-well); border:1px solid var(--study-border); border-radius:var(--study-radius);
+  padding:clamp(12px,2vw,18px); box-shadow:none;
+}
+#models .kv90-exhibit .kv90-facts.modelcontrols { padding:clamp(12px,2vw,18px)!important; }
+#models .kv90-exhibit .kv90-overline {
+  color:var(--study-accent); font:650 .68rem/1.4 system-ui; letter-spacing:.13em;
+}
+#models .kv90-exhibit :is(.kv90-title,.kv79-facts h3,.kv82-orbit-notes h4) {
+  margin:.32rem 0; font:680 clamp(1.3rem,2.8vw,1.9rem)/1.2 system-ui; color:var(--study-ink);
+}
+#models .kv90-exhibit .kv90-facts p { max-width:75ch; }
+#models .kv90-exhibit .kv90-settings {
+  display:grid; min-width:0; gap:8px; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+}
+#models .kv90-exhibit .kv90-settings :is(.actionrow,.kv90-control-label,.kv82-orbit-zones,.kv82-orbit-axis,.kv82-orbit-actions) { grid-column:1/-1; margin:0; }
+#models .kv90-exhibit .kv90-settings label { display:grid; gap:6px; min-width:0; margin:0!important; font-size:.84rem; }
+#models .kv90-exhibit .kv90-settings input[type="range"] { width:100%; min-height:30px; margin:0; }
+#models .kv90-exhibit .kv90-settings .actionrow button { min-height:44px; }
+#models .kv90-exhibit .kv90-control-label { color:var(--study-muted); font-weight:700; font-size:.85rem; }
+#models .kv90-exhibit .kv82-orbit-notes { background:none; border:0; padding:0; }
+#models .kv90-exhibit .kv90-orbital-data { display:grid; gap:8px; }
+#models .kv90-exhibit .kv90-data-content { margin-top:10px; scroll-margin-top:145px; }
+#models .kv90-exhibit :is(.kv90-data-content,.kv82-orbit-screen,.kv82-orbit-actions)[hidden] { display:none!important; }
+#models .kv90-exhibit .kv90-occupancy {
+  align-content:center; justify-items:center; padding:12px; gap:6px; cursor:default; touch-action:auto;
+}
+#models .kv90-exhibit .kv90-occupancy .kv82-orbit-boxes { justify-content:center; margin:.4rem 0 0; }
