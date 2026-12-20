@@ -50,56 +50,24 @@ function mountGallery(){const models=$('models');if(!models||$('kv79Gallery'))re
  root.kv86Elements=Array.from({length:118},(_,i)=>elementData(i+1));
  const header=E('header',undefined,'kv79-header'),heading=E('div');
  const title=E('h2','Elementler');title.tabIndex=-1;
- heading.append(E('small','3D KEŞİF STÜDYOSU'),title,E('p','Tablodan bir element seç. Cam vitrini döndür, elementin özelliklerine ve kullanımına bak.'));header.append(heading);
- const body=E('div',undefined,'kv79-body'),layout=E('div',undefined,'kv84-gallery-layout'),catalog=E('details',undefined,'kv84-element-catalog kv86-element-catalog');
- const catalogToggle=E('summary',undefined,'kv86-catalog-toggle'),catalogTitle=E('strong','Tablodan element seç'),picked=E('span',undefined,'kv86-catalog-picked');
- const compact=()=>matchMedia('(max-width:780px)').matches;
- catalog.open=!compact();catalogToggle.append(catalogTitle,picked);catalog.append(catalogToggle);
- const toolbar=E('div',undefined,'kv79-toolbar'),search=E('input'),filter=E('select'),count=E('span'),scroller=E('div',undefined,'kv79-table-scroll'),grid=E('div',undefined,'kv79-table'),legend=E('div',undefined,'kv79-legend');
+ heading.append(E('small','3D KEŞİF STÜDYOSU'),title,E('p','Cam vitrini döndür. Elementin doğada nerede bulunduğunu, hangi malzemelerde kullanıldığını ve atom verilerini incele.'));header.append(heading);
+ const body=E('div',undefined,'kv79-body'),layout=E('div',undefined,'kv84-gallery-layout');
+ const chooser=E('label','Element seç','kv84-element-select'),picker=E('select');
+ picker.id='kv89ElementSelect';
+ for(const d of root.kv86Elements){const option=E('option',d.z+' · '+d.name+' ('+d.symbol+')');option.value=String(d.z);picker.append(option)}
+ picker.addEventListener('change',()=>show(+picker.value));chooser.append(picker);
  const detail=E('div',undefined,'kv79-detail'),stage=E('div',undefined,'kv79-stage'),space=E('div',undefined,'kv79-space'),cube=E('div',undefined,'kv79-cube'),facts=E('div',undefined,'kv79-facts'),tools=E('div',undefined,'kv79-toolbar kv84-model-controls');
  let selected=80,yaw=-19,pitch=-13,zoom=1,drag=null,auto=false,frame=0;
  const note=E('p','Cam vitrindeki görüntü temsilîdir; atomun veya saf örneğin fotoğrafı değildir.','kv79-note');
- const familyKey=E('details',undefined,'kv84-elements-legend');familyKey.append(E('summary','Renk anahtarı'),legend);
- count.setAttribute('role','status');
- search.type='search';search.placeholder='Element ara: Kalay, Sn, 50';search.setAttribute('aria-label','Element ara');search.oninput=drawGrid;
- search.addEventListener('keydown',event=>{if(event.key!=='Enter')return;const options=grid.querySelectorAll('.kv79-tile');if(options.length===1){event.preventDefault();options[0].click();}});filter.setAttribute('aria-label','Element ailesi');for(const [k,v] of [['all','Tümü'],['first','İlk 20 element'],...Object.entries(families).map(([k,v])=>[k,v[0]])]){const o=E('option',v);o.value=k;filter.append(o)}filter.value='all';filter.onchange=drawGrid;toolbar.append(search,filter,count);
- for(const [k,[label,color]] of Object.entries(families)){const x=E('span',label);x.style.setProperty('--ec',color);legend.append(x)}
- scroller.setAttribute('role','region');scroller.setAttribute('aria-label','118 element, yana kaydırılabilir');scroller.tabIndex=0;scroller.append(grid);space.append(cube);stage.append(space,E('span','Sürükle: döndür · Yakınlaştır: + / −','kv79-stage-hint'));
+ space.append(cube);stage.append(space,E('span','Sürükle: döndür · Yakınlaştır: + / −','kv79-stage-hint'));
  const dataControl=B('Atom ve madde verileri',()=>{},'kv79-control kv86-data-button');dataControl.hidden=!window.KV84ElementData;
- const upperControls=E('div',undefined,'kv86-model-top-controls');upperControls.append(dataControl);detail.append(upperControls,stage,tools,note,facts);
+ const upperControls=E('div',undefined,'kv86-model-top-controls');upperControls.append(dataControl);detail.append(chooser,upperControls,stage,tools,note);
  const autoBtn=B('Otomatik döndür',()=>{auto=!auto;autoBtn.setAttribute('aria-pressed',String(auto));autoBtn.textContent=auto?'Döndürmeyi durdur':'Otomatik döndür';if(auto){cancelAnimationFrame(frame);frame=requestAnimationFrame(animate)}else cancelAnimationFrame(frame)},'kv79-control');
  function transform(){cube.style.transform='translateZ(0) rotateX('+pitch+'deg) rotateY('+yaw+'deg) scale3d('+zoom+','+zoom+','+zoom+')'}
- function animate(){if(!auto||body.hidden||!models.classList.contains('active')){auto=false;autoBtn.textContent='Otomatik döndür';autoBtn.setAttribute('aria-pressed','false');return}yaw=(yaw+.27)%360;transform();frame=requestAnimationFrame(animate)}
+ function animate(){if(!auto||root.closest('.kv85-model-pane')?.hidden||!models.classList.contains('active')){auto=false;autoBtn.textContent='Otomatik döndür';autoBtn.setAttribute('aria-pressed','false');return}yaw=(yaw+.27)%360;transform();frame=requestAnimationFrame(animate)}
  function reset(){yaw=-19;pitch=-13;zoom=1;transform()}
  tools.append(B('← Önceki',()=>show(Math.max(1,selected-1)),'kv79-control'),B('Sonraki →',()=>show(Math.min(118,selected+1)),'kv79-control'),B('−',()=>{zoom=Math.max(.65,zoom-.1);transform()},'kv79-control'),B('+',()=>{zoom=Math.min(1.35,zoom+.1);transform()},'kv79-control'),B('Sıfırla',reset,'kv79-control'),autoBtn);
  stage.tabIndex=0;stage.setAttribute('aria-label','Üç boyutlu element küpü, ok tuşlarıyla döndürülebilir');stage.onpointerdown=e=>{drag=[e.clientX,e.clientY];stage.setPointerCapture?.(e.pointerId)};stage.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.45;pitch=Math.max(-75,Math.min(75,pitch-(e.clientY-drag[1])*.45));drag=[e.clientX,e.clientY];transform()};stage.onpointerup=stage.onpointercancel=()=>drag=null;stage.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')yaw-=12;if(e.key==='ArrowRight')yaw+=12;if(e.key==='ArrowUp')pitch-=12;if(e.key==='ArrowDown')pitch+=12;transform()};
- function chooseFromTable(z){
-   show(z);
-   if(compact()){
-     catalog.open=false;
-     catalogToggle.focus({preventScroll:true});
-     layout.scrollIntoView({block:'start',behavior:'auto'});
-   }else if(stage.getBoundingClientRect().top<100){
-     detail.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-     stage.focus({preventScroll:true});
-   }
- }
- function drawGrid(){
-   const q=norm(search.value),f=filter.value;
-   const filtered=Boolean(q)||f!=='all';
-   grid.dataset.filtered=String(filtered);
-   grid.replaceChildren();
-   const matches=root.kv86Elements.filter(d=>(!q||norm(d.name).includes(q)||norm(d.symbol).includes(q)||String(d.z)===q)
-     &&(f==='all'||(f==='first'&&d.z<=20)||f===d.family));
-   for(const d of matches){
-     const [r,g]=pos(d.z),card=B('',()=>chooseFromTable(d.z),'kv79-tile');
-     if(!filtered){card.style.gridRow=r;card.style.gridColumn=g;}
-     card.style.setProperty('--ec',d.color);card.dataset.z=d.z;card.setAttribute('aria-label',d.z+' '+d.name);
-     card.setAttribute('aria-pressed',String(d.z===selected));card.append(E('small',d.z),E('strong',d.symbol),E('span',d.name));grid.append(card);
-   }
-   count.textContent=matches.length+' / 118 element';
-   if(matches.length===0)grid.append(E('p','Bu aramada element bulunamadı.','kv86-no-results'));
- }
  function elementContext(d){
    const info=window.KV86ElementContext?.get(d.z);
    if(!info)return null;
@@ -111,9 +79,9 @@ function mountGallery(){const models=$('models');if(!models||$('kv79Gallery'))re
    if(info.url){const source=E('a','Kaynak: Royal Society of Chemistry');source.href=info.url;source.target='_blank';source.rel='noopener noreferrer';card.append(source)}
    return card;
  }
- function show(z){selected=z;const d=elementData(z);picked.textContent=d.name+' ('+d.symbol+')';cube.style.setProperty('--ec',d.color);stage.style.setProperty('--ec',d.color);stage.dataset.element=d.symbol;stage.dataset.specimen=z===80?'liquid':z===35?'bromine':d.state==='Gaz'?'gas':d.state==='Katı'?'solid':'unknown';stage.setAttribute('aria-label',d.name+' · Üç boyutlu cam vitrin, ok tuşlarıyla döndürülebilir');cube.replaceChildren();const matter=E('div',undefined,'kv82-specimen');matter.setAttribute('aria-hidden','true');matter.append(E('span',undefined,'kv84-matter'),E('span',undefined,'kv84-matter kv84-matter-mid'),E('span',undefined,'kv84-matter kv84-matter-back'));cube.append(matter);for(const face of ['front','back','left','right','top','bottom']){const n=E('div',undefined,'kv79-face kv79-'+face);n.append(E('small',String(d.z)),E('strong',d.symbol),E('span',d.name),E('small',d.mass||'—'));cube.append(n)}
- facts.replaceChildren(E('small','ELEMENT '+String(z).padStart(3,'0')+' / 118'),E('h3',d.name),E('p',d.type));const context=elementContext(d);if(context)facts.append(context);const rows=E('dl',undefined,'kv79-properties');for(const [k,v] of [['Atom numarası',d.z],['Sembol',d.symbol],['Bağıl atom kütlesi (yaklaşık)',d.mass||'Standart değer yok'],['Periyot',d.period],['Grup',d.group??'—'],['25 °C’de hâl',d.state]]){rows.append(E('dt',k),E('dd',v))}facts.append(rows);const source=E('a','PubChem’de elementi incele');source.href='https://pubchem.ncbi.nlm.nih.gov/element/'+z;source.target='_blank';source.rel='noopener noreferrer';facts.append(source);window.KV84ElementData?.mount(facts,d,{toggler:dataControl});for(const t of grid.children)t.setAttribute('aria-pressed',String(+t.dataset.z===z));transform()}
- catalog.append(toolbar,familyKey,scroller);layout.append(detail,catalog);body.append(layout);root.append(header,body);const anchor=models.querySelector('.sectionhead');if(anchor)anchor.after(root);else models.prepend(root);drawGrid();show(selected);
+ function show(z){selected=z;const d=elementData(z);picker.value=String(z);cube.style.setProperty('--ec',d.color);stage.style.setProperty('--ec',d.color);stage.dataset.element=d.symbol;stage.dataset.specimen=z===80?'liquid':z===35?'bromine':d.state==='Gaz'?'gas':d.state==='Katı'?'solid':'unknown';stage.setAttribute('aria-label',d.name+' · Üç boyutlu cam vitrin, ok tuşlarıyla döndürülebilir');cube.replaceChildren();const matter=E('div',undefined,'kv82-specimen');matter.setAttribute('aria-hidden','true');matter.append(E('span',undefined,'kv84-matter'),E('span',undefined,'kv84-matter kv84-matter-mid'),E('span',undefined,'kv84-matter kv84-matter-back'));cube.append(matter);for(const face of ['front','back','left','right','top','bottom']){const n=E('div',undefined,'kv79-face kv79-'+face);n.append(E('small',String(d.z)),E('strong',d.symbol),E('span',d.name),E('small',d.mass||'—'));cube.append(n)}
+ facts.replaceChildren(E('small','ELEMENT '+String(z).padStart(3,'0')+' / 118'),E('h3',d.name),E('p',d.type));const context=elementContext(d);if(context)facts.append(context);const rows=E('dl',undefined,'kv79-properties');for(const [k,v] of [['Atom numarası',d.z],['Sembol',d.symbol],['Bağıl atom kütlesi (yaklaşık)',d.mass||'Standart değer yok'],['Periyot',d.period],['Grup',d.group??'—'],['25 °C’de hâl',d.state]]){rows.append(E('dt',k),E('dd',v))}facts.append(rows);const source=E('a','PubChem’de elementi incele');source.href='https://pubchem.ncbi.nlm.nih.gov/element/'+z;source.target='_blank';source.rel='noopener noreferrer';facts.append(source);window.KV84ElementData?.mount(facts,d,{toggler:dataControl});transform()}
+ layout.append(detail,facts);body.append(layout);root.append(header,body);const anchor=models.querySelector('.sectionhead');if(anchor)anchor.after(root);else models.prepend(root);show(selected);
  new MutationObserver(()=>{if(!models.classList.contains('active')){auto=false;cancelAnimationFrame(frame);autoBtn.textContent='Otomatik döndür';autoBtn.setAttribute('aria-pressed','false')}}).observe(models,{attributes:true,attributeFilter:['class']})
 }
 

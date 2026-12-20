@@ -1,0 +1,105 @@
+/* A shared, dark display-case system. Specimen colors, glass and geometry are unchanged. */
+#models {
+  --study-bg: #11121e;
+  --study-panel: #171827;
+  --study-well: #10101b;
+  --study-border: #35354a;
+  --study-ink: #f0edf9;
+  --study-muted: #c0bfd2;
+  --study-accent: #d6c6f5;
+  --study-scene: radial-gradient(ellipse at 50% 40%, #34294e, #1b1a2d 55%, #10111c 100%);
+  --study-radius: 16px;
+}
+#models > .sectionhead { border-bottom: 1px solid var(--study-border); padding-bottom: 16px; }
+#models > .sectionhead .pill { color: var(--study-accent); background: #242135; border-color: #443957; }
+#models .kv85-model-categories {
+  margin: 16px 0; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 7px;
+}
+#models .kv85-model-categories button {
+  min-width: 0; min-height: 52px; padding: .52rem .3rem; white-space: normal; line-height: 1.2;
+  background: var(--study-panel); color: var(--study-muted); border: 1px solid var(--study-border);
+  border-radius: 9px; font-size: clamp(.74rem,1.35vw,.9rem); box-shadow: none;
+}
+#models .kv85-model-categories button:hover { background: #24243a; color: var(--study-ink); }
+#models .kv85-model-categories button.sel {
+  color: #f7efff; background: #332944; border-color: #9c81c1;
+  box-shadow: inset 0 -2px #b79adf;
+}
+#models .kv89-study-header,
+#models .kv79-header,
+#models .kv82-orbit-intro { margin: 0 0 14px; }
+#models .kv89-study-header { padding: 4px 0; }
+#models .kv89-study-header small,
+#models .kv85-model-pane #kv79Gallery .kv79-header small,
+#models .kv82-orbit-intro small,
+#models .kv79-facts > small,
+#models .kv82-orbit-notes > small {
+  display: block; color: var(--study-accent); font: 650 .68rem/1.4 system-ui; letter-spacing: .13em;
+}
+#models .kv89-study-header h2,
+#models .kv79-header h2,
+#models .kv82-orbit-intro h2 {
+  margin: .24rem 0 .45rem; color: var(--study-ink);
+  font: 680 clamp(1.45rem,3.4vw,2.2rem)/1.14 system-ui; letter-spacing: -.028em;
+}
+#models .kv89-study-header p,
+#models .kv79-header p,
+#models .kv82-orbit-intro p {
+  max-width: 68ch; margin: 0; color: var(--study-muted); font-size: .92rem; line-height: 1.55;
+}
+#models :is(.kv79-gallery,.kv82-orbit,.modelcontrols,.kv79-facts,.kv82-orbit-notes) {
+  background: var(--study-panel); border: 1px solid var(--study-border); border-radius: var(--study-radius);
+  color: var(--study-ink); box-shadow: none;
+}
+#models :is(.kv79-gallery,.kv82-orbit) { padding: clamp(12px,2.4vw,23px); margin-bottom: 14px; }
+#models .kv82-orbit-intro { margin-bottom: 0; }
+#models :is(.modelview,#kv79Gallery .kv79-stage,.kv82-orbit-screen) {
+  background: var(--study-scene); border: 1px solid #514763; border-radius: var(--study-radius); box-shadow: none;
+}
+#models :is(.kv82-orbit-screen,.kv79-stage,.modelview):focus-visible { outline: 2px solid #d1b4ff; outline-offset: 2px; }
+#models .kv82-orbit-screen { min-height: clamp(250px,34vw,384px); }
+#models .kv82-orbit-screen svg { max-height: 360px; }
+#models .kv89-orbit-visual { min-width: 0; }
+#models .kv89-orbit-visual[hidden] { display:none; }
+#models .kv82-orbit-actions { margin: 10px 0 0; }
+#models .kv84-gallery-layout .kv79-detail { grid-row: auto; }
+#models .kv84-gallery-layout .kv79-facts { align-self: start; }
+#models .kv86-model-top-controls { justify-content: flex-start; }
+#models :is(.kv84-element-select,.kv82-orbit-chooser,.modelcontrols label) {
+  color: var(--study-muted); font-weight: 700; font-size: .86rem; letter-spacing: .015em;
+}
+#models .kv82-orbit-chooser { display: grid; gap: 5px; }
+#models :is(.kv84-element-select,.kv82-orbit-chooser,.modelcontrols) select {
+  width: 100%; min-width: 0; min-height: 44px; background: var(--study-well); color: var(--study-ink);
+  border: 1px solid #57516b; border-radius: 9px; padding-inline: 12px; color-scheme: dark;
+}
+#models :is(.kv84-element-select,.kv82-orbit-chooser,.modelcontrols) select:focus-visible,
+#models .kv82-orbit-control:focus-visible { outline: 2px solid #d1b4ff; outline-offset: 2px; }
+#models :is(.kv79-control,.kv82-orbit-control,.modelcontrols .actionrow button) {
+  color: var(--study-ink); background: #252338; border: 1px solid #514666;
+  border-radius: 8px; min-height: 44px; font-weight: 650; box-shadow: none;
+}
+#models :is(.kv79-control,.kv82-orbit-control,.modelcontrols .actionrow button):hover { background: #35304a; }
+#models :is(.kv79-control,.kv82-orbit-control)[aria-pressed="true"],
+#models .kv86-data-button[aria-expanded="true"],
+#models .modelcontrols .actionrow button:not(.alt) { background: #403151; border-color: #9c81c1; color: #fff7ff; }
+#models input[type="range"],#models input[type="checkbox"] { accent-color: #ac8cda; }
+#models :is(.kv22-model-mode,.kv87-tools-view) label { background-color: #201d30; color: var(--study-ink); border-color: #5d506f; }
+#models :is(.modelcontrols .readout,#kv18AtomInfo,.kv82-orbit-stats span,.kv82-orbit-box,.kv84-element-data) {
+  background: var(--study-well); border-color: #444054; color: var(--study-muted);
+}
+#models .kv82-orbit-box[data-selected="true"] { background: #403151; border-color: #ae91d4; }
+#models :is(.modelcontrols p,.kv82-orbit-notes p,.kv79-note,.kv79-properties dt) { color: var(--study-muted); line-height: 1.5; }
+#models .kv86-element-context div { border-color: #8872a8; }
+#models :is(.kv79-facts,.kv82-orbit) a { color: var(--study-accent); }
+#models .kv82-orbit-hint { bottom: 10px; color: #e5ddef; }
+@media(max-width: 780px) {
+  #models .kv85-model-categories { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #models .kv84-gallery-layout .kv79-facts { grid-row: 2; }
+}
+@media(max-width: 560px) {
+  #models .kv85-model-categories button { min-height: 48px; font-size: .74rem; }
+  #models .kv82-orbit-layout { grid-template-columns: minmax(0,1fr); }
+  #models .kv82-orbit-zones { scrollbar-color: #8772a6 var(--study-well); }
+  #models .kv79-properties { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); }
+}

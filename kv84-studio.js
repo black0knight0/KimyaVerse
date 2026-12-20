@@ -3,8 +3,7 @@
  'use strict';
  const categories=[
    ['history','Atom Modelleri'],['elements','Element Atomları'],['molecules','Moleküller'],
-   ['orbitals','Orbitaller'],['structures','Kristaller ve Yapılar'],['tools','Laboratuvar Araçları'],
-   ['orbital-shapes','Orbital Şekilleri']
+   ['orbitals','Orbitaller'],['structures','Kristaller ve Yapılar'],['tools','Laboratuvar Araçları']
  ];
  function mount(){
    const page=document.getElementById('models'),header=page?.querySelector('.sectionhead');
@@ -15,13 +14,25 @@
    tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','3D model kategorileri');
    const stage=document.createElement('div');stage.className='kv85-model-stage';
    const panes=new Map(),buttons=new Map(),choices=new Map();
-   const nativeGroups={molecules:'molecules',structures:'structures','orbital-shapes':'orbitals'};
-   let selected='',engineGroup='',atomChoice=null;
+   const nativeGroups={history:'history',molecules:'molecules',structures:'structures'};
+   const guides={
+     history:['ATOM KURAMI','Atom Modelleri','Dalton’dan modern atom kuramına: modelleri karşılaştır, her birinin neyi açıkladığına bak.'],
+     molecules:['KİMYASAL BAĞLAR','Moleküller','Modeli çevirerek atomların uzaydaki dizilişini ve bağların yönünü incele.'],
+     structures:['KATI MADDE','Kristaller ve Yapılar','Örgüde tekrar eden dizilimi takip et; farklı yapılarda taneciklerin nasıl yerleştiğini karşılaştır.']
+   };
+   let selected='',engineGroup='';
    for(const [key,label] of categories){
      const control=document.createElement('button');control.type='button';control.id='kv85Tab-'+key;
      control.dataset.modelCategory=key;control.textContent=label;control.setAttribute('role','tab');control.setAttribute('aria-controls','kv85Pane-'+key);
      const pane=document.createElement('section');pane.id='kv85Pane-'+key;pane.className='kv85-model-pane';
      pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby',control.id);pane.hidden=true;
+     if(guides[key]){
+       const guide=document.createElement('header');guide.className='kv89-study-header';
+       for(const [i,tag] of ['small','h2','p'].entries()){
+         const entry=document.createElement(tag);entry.textContent=guides[key][i];guide.append(entry);
+       }
+       pane.append(guide);
+     }
      buttons.set(key,control);panes.set(key,pane);tabs.append(control);stage.append(pane);
      control.addEventListener('click',()=>selectCategory(key));
    }
@@ -30,31 +41,6 @@
    legacyTabs.hidden=true;legacyTabs.setAttribute('aria-hidden','true');
    const legacyHeading=legacy.querySelector('h2');
    if(legacyHeading)legacyHeading.hidden=true;
-   // Bohr and historical atoms share the one existing Model seç control.
-   picker.addEventListener('change',()=>{
-     if(selected!=='history')return;
-     const option=picker.selectedOptions[0],group=option?.dataset.atomGroup;
-     if(!group)return;
-     modelGroup=group;engineGroup=group;atomChoice={group,id:option.value};
-     window.renderModelTabs?.();
-   },true);
-   function renderAtoms(){
-     const opts=[];
-     for(const [group,label] of [['history','Tarihsel atom modelleri'],['atoms','Elementlerin Bohr modelleri']]){
-       const source=MODEL_GROUPS[group];if(!source?.length)continue;
-       const optgroup=document.createElement('optgroup');optgroup.label=label;
-       for(const model of source){
-         const option=document.createElement('option');option.value=model.id;option.textContent=model.name;
-         option.dataset.atomGroup=group;opts.push(option);optgroup.append(option);
-       }
-       if(group==='history')picker.replaceChildren();
-       picker.append(optgroup);
-     }
-     const current=opts.find(o=>o.dataset.atomGroup===atomChoice?.group&&o.value===atomChoice?.id)||opts[0];
-     if(!current)return;
-     current.selected=true;modelGroup=current.dataset.atomGroup;engineGroup=modelGroup;
-     window.renderModelTabs?.();window.setModel?.(current.value);refreshCanvas();
-   }
    function refreshCanvas(){
      requestAnimationFrame(()=>{
        if(!page.classList.contains('active'))return;
@@ -83,9 +69,7 @@
      }
      if(key!==selected){
        selected=key;
-       if(key==='history'){
-         panes.get(key).append(legacy);renderAtoms();
-       }else if(nativeGroups[key]){
+       if(nativeGroups[key]){
          panes.get(key).append(legacy);renderLegacy(nativeGroups[key]);
        }else{
          refreshCanvas();
@@ -106,7 +90,7 @@
      if(next===undefined)return;
      event.preventDefault();selectCategory(keys[next],{focus:true});
    });
-   window.KV85Studio={openCategory:selectCategory,canvasVisible:()=>selected==='history'||Boolean(nativeGroups[selected])};
+   window.KV85Studio={openCategory:selectCategory,canvasVisible:()=>Boolean(nativeGroups[selected])};
    selectCategory('history');
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();

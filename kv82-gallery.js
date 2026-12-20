@@ -50,7 +50,7 @@
     return n;
   };
   const trNumber = n => String(n).replace('.',',');
-  const selectedZ = gallery => Number(gallery.querySelector('.kv79-tile[aria-pressed="true"]')?.dataset.z)||80;
+  const selectedZ = gallery => Number(gallery.querySelector('#kv89ElementSelect')?.value)||80;
   const superscript = n => [...String(n)].map(i=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+i]).join('');
 
 
@@ -65,7 +65,7 @@
     const explorer=el('section',undefined,'kv82-orbit');
     explorer.id='kv82Orbital';
     const intro=el('div',undefined,'kv82-orbit-intro');
-    intro.append(el('small','ELEKTRON KATMANLARI'),el('h3','Orbital Mikroskobu'),el('p','Atomu ve alt kabuğu seç. s ve p şekillerini döndür, p eksenlerini tek tek ayır. d ve f için elektron doluluğunu incele.'));
+    intro.append(el('small','ELEKTRON KATMANLARI'),el('h2','Orbital Mikroskobu'),el('p','Atomu ve alt kabuğu seç. s ve p şekillerini döndür, p eksenlerini tek tek ayır. d ve f için elektron doluluğunu incele.'));
     const chooser=el('label','Model atomu','kv82-orbit-chooser'), select=el('select');
     for(const d of gallery.kv86Elements||[]){
       const option=el('option',d.z+' · '+d.name+' ('+d.symbol+')');option.value=String(d.z);select.append(option);
@@ -91,7 +91,8 @@
     const svg=svgNode('svg',{viewBox:'0 0 500 320','aria-hidden':'true',focusable:'false'});
     scene.append(svg,el('span','Sürükle veya ok tuşlarıyla döndür','kv82-orbit-hint'));
     const notes=el('div',undefined,'kv82-orbit-notes');
-    layout.append(scene,notes);
+    const visual=el('div',undefined,'kv89-orbit-visual');
+    visual.append(scene,action);layout.append(visual,notes);
     let atomic=80, shell='2p', axis=-1, yaw=.55,pitch=-.48,drag=null;
     const reset=()=>{yaw=.55;pitch=-.48;draw()};
 
@@ -106,7 +107,7 @@
     const resetButton=button('Açıyı sıfırla',reset);
     action.append(resetButton);
     const sourceLink=el('a','Dizilim kaynağı: PubChem','kv84-orbit-source');sourceLink.target='_blank';sourceLink.rel='noopener noreferrer';
-    explorer.append(intro,chooser,summary,zones,axisGroup,layout,action,sourceLink);
+    explorer.append(intro,chooser,summary,zones,axisGroup,layout,sourceLink);
     gallery.after(explorer);
     intro.tabIndex=-1;
     function projection([x,y,z]) {
@@ -193,12 +194,13 @@
         if(isP&&axis===i)item.dataset.selected='true';
         orbitals.append(item);
       }
+      visual.hidden=!canDraw;
       scene.hidden=!canDraw;
       layout.classList.toggle('kv84-occupancy-only',!canDraw);
       const description=isP?'p orbitallerinin iki lobu vardır. Üç p orbitali birbirine dik yönlerde uzanır.':canDraw?'s orbitali küresel simetriye sahiptir.':'Bu alt kabukta '+slots+' orbital vardır. Kutular elektron doluluğunu gösterir.';
       notes.replaceChildren(el('small','SEÇİLİ ALT KABUK'),el('h4',name+' · '+occupied+'/'+(slots*2)+' elektron'),orbitals,el('p',description));
       if(canDraw){notes.append(el('p','Bu, elektronun bulunma olasılığının şematik görünümüdür; elektronun izlediği bir yol değildir. Ölçek, faz ve radyal düğümler gösterilmez.','kv82-orbit-model-note'));draw();}
-      else notes.append(el('p','d ve f şekilleri için aynı sayfadaki Atom ve molekül modelleri bölümünü kullanabilirsin.','kv82-orbit-model-note'));
+      else notes.append(el('p','Bu görünüm d ve f alt kabuklarında şekil yerine elektronların orbitallere nasıl dağıldığını gösterir.','kv82-orbit-model-note'));
     }
 
     scene.addEventListener('keydown',e=>{
