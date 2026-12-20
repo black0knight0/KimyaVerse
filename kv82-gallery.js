@@ -89,13 +89,34 @@
     scene.tabIndex=0;
     scene.setAttribute('aria-label','Orbital görünümü; ok tuşlarıyla döndür, Home tuşuyla sıfırla.');
     const svg=svgNode('svg',{viewBox:'0 0 500 320','aria-hidden':'true',focusable:'false'});
-    scene.append(svg,el('span','Sürükle veya ok tuşlarıyla döndür','kv82-orbit-hint'));
+    scene.append(svg,el('span','Sürükle: döndür · Yakınlaştır: + / −','kv82-orbit-hint'));
     const notes=el('div',undefined,'kv82-orbit-notes');
     const visual=el('div',undefined,'kv89-orbit-visual');
     const occupancyScene=el('div',undefined,'kv82-orbit-screen kv90-occupancy');occupancyScene.hidden=true;
     visual.append(scene,occupancyScene,action);layout.append(visual,notes);
     let atomic=80, shell='2p', axis=-1, yaw=.55,pitch=-.48,drag=null;
-    const reset=()=>{yaw=.55;pitch=-.48;draw()};
+    let zoom=1,spinning=false,spinFrame=0,spinTime=0;
+    const motionListeners=new Set();
+    function signalMotion(){for(const fn of motionListeners)fn();}
+    const setZoom=value=>{
+      zoom=Math.max(.7,Math.min(1.65,value));
+      const w=500/zoom,h=320/zoom;
+      svg.setAttribute('viewBox',[(500-w)/2,(320-h)/2,w,h].join(' '));
+    };
+    const reset=()=>{yaw=.55;pitch=-.48;setZoom(1);draw()};
+    function stopSpin(){spinning=false;spinTime=0;cancelAnimationFrame(spinFrame);signalMotion();}
+    function rotate(now){
+      if(!spinning||scene.hidden||explorer.closest('[role=tabpanel]')?.hidden||!gallery.closest('#models')?.classList.contains('active')){
+        stopSpin();return;
+      }
+      if(spinTime&&!drag){yaw+=(Math.min(32,now-spinTime)*.0007);draw();}
+      spinTime=now;spinFrame=requestAnimationFrame(rotate);
+    }
+    explorer.kv91Motion={
+      zoom:direction=>setZoom(zoom+direction*.13),reset,spinning:()=>spinning,disabled:()=>scene.hidden,
+      toggle(){if(spinning)stopSpin();else if(!scene.hidden){spinning=true;spinFrame=requestAnimationFrame(rotate);signalMotion();}},
+      watch:fn=>motionListeners.add(fn)
+    };
 
     const chooseAtom=z=>{
       atomic=z;
@@ -199,11 +220,22 @@
       occupancyScene.hidden=canDraw;
       if(!canDraw)occupancyScene.replaceChildren(el('small','ELEKTRON DOLULUĞU','kv90-overline'),el('strong',name+' · '+occupied+'/'+(slots*2)+' elektron'),orbitals);
       action.hidden=!canDraw;
+      if(!canDraw&&spinning)stopSpin();else signalMotion();
       layout.classList.toggle('kv84-occupancy-only',!canDraw);
       const description=isP?'p orbitallerinin iki lobu vardır. Üç p orbitali birbirine dik yönlerde uzanır.':canDraw?'s orbitali küresel simetriye sahiptir.':'Bu alt kabukta '+slots+' orbital vardır. Kutular elektron doluluğunu gösterir.';
-      notes.replaceChildren(el('small','SEÇİLİ ALT KABUK'),el('h4',name+' · '+occupied+'/'+(slots*2)+' elektron'),...(canDraw?[orbitals]:[]),el('p',description));
-      if(canDraw){notes.append(el('p','Bu, elektronun bulunma olasılığının şematik görünümüdür; elektronun izlediği bir yol değildir. Ölçek, faz ve radyal düğümler gösterilmez.','kv82-orbit-model-note'));draw();}
-      else notes.append(el('p','Bu görünüm d ve f alt kabuklarında şekil yerine elektronların orbitallere nasıl dağıldığını gösterir.','kv82-orbit-model-note'));
+      const atom=gallery.kv86Elements?.[atomic-1];
+      const context=el('div',undefined,'kv86-element-context'),meaning=el('div'),reading=el('div');
+      meaning.append(el('h4','Bu alt kabuk ne gösterir?'),el('p',description));
+      reading.append(el('h4','Model nasıl okunur?'),el('p',canDraw
+        ? 'Bulut, elektronun bulunma olasılığını temsil eder; kesin bir yörünge değildir. Ölçek, faz ve radyal düğümler gösterilmez.'
+        : 'Her kutu bir orbitali, oklar ise o orbitaldeki elektronları gösterir.'));
+      context.append(meaning,reading);
+      const rows=el('dl',undefined,'kv79-properties');
+      for(const [k,v] of [['Alt kabuk',name],['Orbital sayısı',String(slots)],['Elektron doluluğu',occupied+' / '+(slots*2)]])rows.append(el('dt',k),el('dd',v));
+      notes.replaceChildren(el('small','ATOM '+String(atomic).padStart(3,'0')+' / '+select.options.length),
+        el('h3',(atom?.name||select.selectedOptions[0]?.textContent||'Atom')+' · '+name),
+        el('p',canDraw?'Olasılık bulutunun şematik görünümü':'Orbital doluluk gösterimi', 'kv91-subtitle'),context,rows,...(canDraw?[orbitals]:[]));
+      if(canDraw)draw();
     }
 
     scene.addEventListener('keydown',e=>{
