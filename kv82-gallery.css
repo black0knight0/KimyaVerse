@@ -1,0 +1,77 @@
+/* Original glass specimen lighting and orbital study surface. */
+.kv79-gallery[data-kv82-gallery] .kv79-stage{
+  background:radial-gradient(ellipse at 46% 41%,color-mix(in srgb,var(--ec,#819ed8) 23%,#14243b),transparent 63%),linear-gradient(154deg,#101b2c,#070c19 80%);
+  border-color:#527397;
+}
+.kv79-gallery[data-kv82-gallery] .kv79-stage::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent 0 25px,#97b6d30f 26px),repeating-linear-gradient(90deg,transparent 0 25px,#97b6d30f 26px);
+  mask-image:radial-gradient(ellipse at 50% 50%,#000,transparent 75%);
+}
+.kv79-gallery[data-kv82-gallery] .kv79-stage::after{
+  content:"";position:absolute;left:15%;right:15%;bottom:10%;height:9%;
+  border-radius:50%;background:#0007;filter:blur(15px);z-index:-1;pointer-events:none;
+}
+.kv79-gallery[data-kv82-gallery] .kv79-face{
+  background:
+    linear-gradient(117deg,transparent 0 13%,#e1faff20 14%,#f8fdff54 17%,#edf9ff0c 22%,transparent 23%),
+    linear-gradient(153deg,#b9ddff2e,transparent 52%,#90bdde21 77%,#f5fcff36),
+    color-mix(in srgb,var(--ec,#9fb9dc) 10%,#0912213b);
+  border-color:#d8f3ffb8;
+  box-shadow:inset 0 0 0 3px #d3f0ff17,inset 3px -3px 14px #c2ecff34,0 0 8px #89d4ff3b;
+}
+.kv79-gallery[data-kv82-gallery] .kv79-stage[data-specimen="liquid"] .kv79-face,
+.kv79-gallery[data-kv82-gallery] .kv79-stage[data-specimen="bromine"] .kv79-face{
+  --kv82-specimen: #d8e8ed;
+  background:
+    linear-gradient(117deg,transparent 18%,#d6efff44 21%,#d9efff09 28%,transparent 30%),
+    linear-gradient(180deg,transparent 61%,color-mix(in srgb,var(--kv82-specimen) 75%,transparent) 62%,color-mix(in srgb,var(--kv82-specimen) 55%,#101d35) 73%,#26364a 100%),
+    linear-gradient(155deg,#b3dbf438,#18294180);
+}
+.kv79-gallery[data-kv82-gallery] .kv79-stage[data-specimen="bromine"] .kv79-face{--kv82-specimen:#cc6a56}
+.kv79-gallery[data-kv82-gallery] .kv79-stage[data-specimen="metal"] .kv79-face{
+  background:linear-gradient(129deg,#08132288,#e2f1ff4d 32%,#202a3899 42%,#d3eeff40 68%,color-mix(in srgb,var(--ec) 16%,#101829) 91%);
+}
+.kv82-cube-orbit-note{color:#b9cce1;font-size:.82rem;line-height:1.55}
+.kv82-orbit{
+  min-width:0;display:grid;gap:14px;margin:22px 0 6px;scroll-margin-top:118px;padding:clamp(13px,2.4vw,25px);
+  border:1px solid #496589;border-radius:20px;color:#e8f3ff;
+  background:linear-gradient(135deg,#152843 0%,#111b30 54%,#181d37 100%);
+}
+.kv82-orbit-intro small,.kv82-orbit-notes>small{color:#9ddff4;font-size:.74rem;letter-spacing:.11em;font-weight:750}
+.kv82-orbit-intro h3{font-size:clamp(1.25rem,3vw,1.75rem);margin:.25rem 0}
+.kv82-orbit-intro p,.kv82-orbit-notes p{color:#c5d9ed;margin:.4rem 0;line-height:1.5;max-width:64ch}
+.kv82-orbit-chooser{display:flex;align-items:center;gap:10px;font-size:.9rem;font-weight:650}
+.kv82-orbit-chooser select,.kv82-orbit-control{
+  font:inherit;padding:9px 12px;border:1px solid #6681a5;border-radius:10px;background:#1a2c47;color:#edf7ff;min-height:42px
+}
+.kv82-orbit-control{cursor:pointer}
+.kv82-orbit-control[aria-pressed="true"]{color:#071c2b;background:#9edcf7;border-color:#c6edff}
+.kv82-orbit-control:focus-visible,.kv82-orbit-screen:focus-visible,.kv82-orbit-chooser select:focus-visible{outline:3px solid #fde2aa;outline-offset:3px}
+.kv82-orbit-zones,.kv82-orbit-axis,.kv82-orbit-stats,.kv82-orbit-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+.kv82-orbit-axis[hidden]{display:none}
+.kv82-orbit-zones button{display:grid;gap:2px;min-width:68px;text-align:center;line-height:1.15}
+.kv82-orbit-zones button small{font-size:.72rem;color:inherit;opacity:.88}
+.kv82-atlas-orbits{border-color:#84cde5;color:#c5f1ff}
+.kv82-orbit-stats span{padding:6px 9px;border:1px solid #587694;border-radius:8px;background:#0d1e33;font-size:.8rem;letter-spacing:.015em}
+.kv82-orbit-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
+.kv82-orbit-screen{
+  min-width:0;min-height:200px;position:relative;display:grid;place-items:center;overflow:hidden;border:1px solid #4f6d8b;border-radius:15px;
+  background:radial-gradient(ellipse at 50% 49%,#183653,#081222 73%);touch-action:none;cursor:grab;
+}
+.kv82-orbit-screen:active{cursor:grabbing}
+.kv82-orbit-screen svg{display:block;width:100%;max-height:350px;font-family:system-ui}
+.kv82-orbit-hint{position:absolute;bottom:8px;text-align:center;color:#b9d0e6;font-size:.7rem;pointer-events:none}
+.kv82-orbit-notes{border:1px solid #506683;border-radius:15px;padding:14px;background:#0e1a2fdc;overflow-wrap:anywhere}
+.kv82-orbit-notes h4{margin:.2rem 0 .7rem;font-size:1.06rem}
+.kv82-orbit-notes .kv82-orbit-model-note{font-size:.82rem;color:#bdd0e5}
+.kv82-orbit-boxes{display:flex;gap:7px;margin-bottom:.64rem;flex-wrap:wrap}
+.kv82-orbit-box{flex:none;min-width:2.42rem;min-height:2.6rem;display:grid;place-items:center;border:1px solid #6682a4;border-radius:7px;background:#1d3351}
+.kv82-orbit-box[data-selected="true"]{border-color:#a9e6ff;background:#2d5473}
+.kv82-orbit-box b{line-height:1;margin-top:.25rem}
+.kv82-orbit-box small{font-size:.66rem;color:#b7dfef}
+@media (max-width:680px){
+  .kv82-orbit-layout{grid-template-columns:minmax(0,1fr)}
+  .kv82-orbit-zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .kv82-orbit-zones button{min-width:0}
+}
