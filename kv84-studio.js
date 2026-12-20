@@ -29,11 +29,10 @@
    if(!grid||!view||!panel||!pickerLabel||!facts||!title||!description)return null;
    const upper=node('div','kv90-upper'),action=node('div','kv90-actions');
    pickerLabel.classList.add('kv90-pick');upper.append(pickerLabel,action);
-   if(tabs)action.append(tabs);if(ask)action.append(ask);
    const data=placeData(action,facts,id,label);
    const settings=node('div','kv90-settings');
    const bar=panel.querySelector('.actionrow');
-   settings.append(...[bar,...panel.querySelectorAll(':scope > label')].filter(Boolean));
+   settings.append(...[bar,...panel.querySelectorAll(':scope > label'),tabs,ask].filter(Boolean));
    const overline=node('small','kv90-overline','SEÇİLİ MODEL');
    panel.prepend(overline,title,description);
    if(note)description.after(note);
