@@ -1,65 +1,15 @@
-/* Original laboratory instrument workspace, scoped to 3D Studio. */
-.kv83-tools{
-  --tool-active:#7de8e4;
-  margin:16px 0 24px;padding:clamp(13px,2.5vw,24px);min-width:0;
-  border:1px solid #536b8e;border-radius:22px;color:#edf8ff;
-  background:radial-gradient(ellipse at 20% -12%,#244760 0,transparent 66%),linear-gradient(142deg,#111e37,#171a31);
-  box-shadow:0 15px 36px #050c1e42;
-}
-.kv83-tools-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
-.kv83-tools-head small,.kv83-tools-info>small,.kv83-tools-readout{color:#9de6e8;font-size:.72rem;font-weight:780;letter-spacing:.13em}
-.kv83-tools-head h2{margin:.27rem 0;font-size:clamp(1.37rem,2.9vw,1.85rem)}
-.kv83-tools-head p{margin:.25rem 0;color:#c7dfed;line-height:1.5}
-.kv83-tools-id{font-size:.7rem;letter-spacing:.11em;font-weight:700;background:#102843;color:#ade9e9;border:1px solid #4b8295;border-radius:999px;padding:7px 9px}
-.kv83-tools-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:16px 0}
-.kv83-tools-tile{
-  min-width:0;min-height:83px;display:grid;gap:3px;align-content:center;justify-items:start;text-align:left;padding:8px 9px;
-  border:1px solid #557399;border-radius:12px;color:#e6f4ff;background:linear-gradient(157deg,#29435b,#17293f);cursor:pointer;font:inherit;
-}
-.kv83-tools-tile .kv83-tools-symbol{font-size:1.25rem;line-height:1;color:var(--tool-accent)}
-.kv83-tools-tile strong{font-size:.86rem;line-height:1.2}
-.kv83-tools-tile small{color:#bad2e6;font-size:.7rem;line-height:1.2}
-.kv83-tools-tile[aria-pressed=true]{
-  border-color:var(--tool-accent);box-shadow:inset 0 0 0 1px var(--tool-accent);
-  background:linear-gradient(149deg,#2a5772,#18344f);
-}
-.kv83-tools-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
-.kv83-tools-view{
-  height:clamp(290px,40vw,434px);min-width:0;overflow:hidden;position:relative;isolation:isolate;
-  border:1px solid #5a7a9a;border-radius:15px;
-  background:radial-gradient(ellipse at 47% 45%,#274760,#14253e 49%,#0c1427 82%);
-}
-.kv83-tools-view::before{
-  position:absolute;inset:0;z-index:-1;content:"";pointer-events:none;
-  background:repeating-linear-gradient(0deg,transparent 0 38px,#a8eafe18 39px),repeating-linear-gradient(90deg,transparent 0 38px,#a8eafe18 39px);
-  mask-image:radial-gradient(ellipse at 42% 69%,#000,transparent 77%);
-}
-.kv83-tools-view canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
-.kv83-tools-view canvas:active{cursor:grabbing}
-.kv83-tools-readout,.kv83-tools-help{position:absolute;left:10px;pointer-events:none}
-.kv83-tools-readout{top:11px}
-.kv83-tools-help{bottom:8px;right:8px;font-size:.72rem;color:#c7deed}
-.kv83-tools-info{min-width:0;padding:clamp(12px,2vw,19px);background:#14243b;border:1px solid #5b7596;border-radius:15px}
-.kv83-tools-info h3{font-size:1.25rem;margin:3px 0 9px}
-.kv83-tools-info h4{margin:13px 0 7px;}
-.kv83-tools-info p{margin:.5rem 0;color:#d4e4f2;line-height:1.52}
-.kv83-tools-info .kv83-tools-compare{border-left:2px solid var(--tool-active);padding-left:10px;color:#bcd8e8;font-size:.86rem}
-.kv83-tools-info .kv83-tools-detail{font-size:.84rem;color:#c5e8f0;min-height:3em}
-.kv83-tools-bar,.kv83-tools-marks{display:flex;flex-wrap:wrap;gap:7px}
-.kv83-tools-bar{margin-top:10px}
-.kv83-tools-btn,.kv83-tools-mark{
-  display:inline-flex;align-items:center;justify-content:center;min-height:40px;min-width:40px;padding:7px 10px;
-  border:1px solid #718dad;border-radius:9px;background:#263e56;color:#f2feff;font:600 .81rem system-ui;cursor:pointer;
-}
-.kv83-tools-mark[aria-pressed=true]{background:var(--tool-active);border-color:var(--tool-active);color:#0b263a}
-.kv83-tools-btn:disabled{opacity:.43;cursor:default}
-.kv83-tools :is(button,canvas):focus-visible{outline:3px solid #fff3b4;outline-offset:2px}
-.kv83-tools-view canvas:focus-visible{outline-offset:-3px}
-@media(max-width:840px){.kv83-tools-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:640px){
-  .kv83-tools-grid{grid-template-columns:minmax(0,1fr)}
-  .kv83-tools-view{height:330px}
-}
-@media(max-width:360px){
-  .kv83-tools-list{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+/* Lab instruments deliberately use the same modelview, panel and buttons as all other 3D categories. */
+#models #kv83Tools{min-width:0}
+#models .kv87-tools-grid{grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr)}
+#models .kv87-tools-view{min-width:0}
+#models .kv87-tools-view canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#models .kv87-tools-view canvas:active{cursor:grabbing}
+#models .kv87-tools-view canvas:focus-visible{outline:2px solid #e5d7ff;outline-offset:-4px}
+#models #kv83Tools .modelcontrols>h2{margin:.65em 0}
+#models #kv83Tools .modelcontrols>.actionrow{margin:.7rem 0 .8rem}
+#models #kv83Tools .modelcontrols .actionrow button{min-height:44px}
+#models .kv87-tools-note{margin:.8rem 0}
+#models .kv87-tool-facts p{margin:0 0 .65rem}
+#models .kv87-tool-facts p:last-child{margin:0}
+#models #kv83Tools input[type=range]{width:100%}
+@media(max-width:760px){#models #kv83Tools .modelcontrols{max-height:none}}

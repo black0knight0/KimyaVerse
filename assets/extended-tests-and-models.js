@@ -31,7 +31,7 @@ function buildHistory19(id){
  if(id==='hist-rutherford'){histNucleus(13);histRing(1.34,.5,'#76baff');histRing(1.45,-.69,'#b17dff');[[1.34,0,0],[-1.05,.7,.45],[.0,-1.3,-.6]].forEach(p=>histPoint(...p,12,'#66eeff'))}
  if(id==='hist-bohr'){histNucleus(10);[.86,1.42,1.95].forEach((rad,i)=>{histRing(rad,i*.33+.17,['#70eaff','#b889fc','#9dcfff'][i]);for(let k=0;k<i+2;k++){const a=k*2*Math.PI/(i+2)+i*.37;histPoint(Math.cos(a)*rad,Math.sin(a)*rad*Math.cos(i*.33+.17),Math.sin(a)*rad*Math.sin(i*.33+.17),11,'#63e6ff')}})}
  if(id==='hist-modern'){histNucleus(9);for(let i=0;i<240;i++){const u=(i*.6180339887)%1,v=(i*.4142135623)%1,w=(i*.7320508075)%1,ang=u*2*Math.PI,polar=Math.acos(2*v-1),rr=.34+1.65*Math.pow(w,.5);histPoint(rr*Math.sin(polar)*Math.cos(ang),rr*Math.sin(polar)*Math.sin(ang),rr*Math.cos(polar),i%5===0?5:3,i%2?'#74d7ff':'#bf8fff',.55)}}
- const item=hist19.find(m=>m.id===id)||hist19[0];$19('modelName').textContent=item.name;$19('modelInfo').textContent=item.desc;$19('kv18AtomInfo').textContent='3D eğitim modeli • Fareyle sürükleyip döndür; kaydırarak yakınlaş. Tarihsel modeller birebir fiziksel atom görüntüsü değildir.';fitModel();
+ const item=hist19.find(m=>m.id===id)||hist19[0];$19('modelName').textContent=item.name;$19('modelInfo').textContent=item.desc;$19('kv18AtomInfo').textContent='3D eğitim modeli • Fareyle sürükleyip döndür; kaydırarak yakınlaş. Tarihsel modeller birebir fiziksel atom görüntüsü değildir.';const facts=$19('kv22ModelFacts');if(facts)facts.textContent='Tarihsel model: '+item.name+'. Bu gösterim, atomla ilgili görüşlerin zamanla nasıl değiştiğini anlatır.';fitModel();
 }
 setModel=function(id){if(modelGroup==='history'){modelSelected=id;buildHistory19(id);}else coreSet19(id)};
 renderModelTabs=function(){
