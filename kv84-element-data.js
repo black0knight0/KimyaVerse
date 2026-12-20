@@ -251,24 +251,38 @@ function properties(d) {
  return section;
 }
 
-function mount(root,d) {
+function mount(root,d,{toggler}={}) {
  if(!root||!Number.isInteger(d?.z)||!rows[d.z-1])return;
  root.querySelector('.kv84-element-data')?.remove();
- const details=N('details',undefined,'kv84-element-data');
- const summary=N('summary','Atom ve madde verileri');
+ const panel=N(toggler?'section':'details',undefined,'kv84-element-data');
  const interior=N('div',undefined,'kv84-element-interior');
- details.append(summary,interior);root.append(details);
  const build=()=>{
   if(interior.childElementCount)return;
   const top=N('div',undefined,'kv84-element-top');
   top.append(atoms(d),map(d,block(d.z,d.group)));
   interior.append(top,properties(d));
  };
- if(opened.get(root)){details.open=true;build()}
- details.addEventListener('toggle',()=>{
-  if(!details.isConnected)return;
-  opened.set(root,details.open);if(details.open)build();
- });
+ if(toggler){
+  panel.id='kv86AtomicData';panel.setAttribute('aria-label','Atom ve madde verileri');
+  panel.append(interior);root.append(panel);
+  function update(show){
+   panel.hidden=!show;toggler.setAttribute('aria-expanded',String(show));
+   opened.set(root,show);if(show)build();
+  }
+  toggler.type='button';toggler.setAttribute('aria-controls',panel.id);toggler.hidden=false;
+  update(Boolean(opened.get(root)));
+  toggler.onclick=()=>{
+   const show=panel.hidden;
+   update(show);if(show)panel.scrollIntoView({block:'start',behavior:'auto'});
+  };
+ }else{
+  panel.append(N('summary','Atom ve madde verileri'),interior);root.append(panel);
+  if(opened.get(root)){panel.open=true;build()}
+  panel.addEventListener('toggle',()=>{
+   if(!panel.isConnected)return;
+   opened.set(root,panel.open);if(panel.open)build();
+  });
+ }
 }
 window.KV84ElementData={mount,config:z=>Number.isInteger(z)?rows[z-1]?.[6]??null:null};
 })();

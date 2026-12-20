@@ -51,3 +51,28 @@
 #models .kv85-model-detail summary{cursor:pointer;min-height:34px;padding:.3rem 0;color:#d7e6ff;font-weight:700}
 #models .kv85-model-detail[open] #kv84OtherModels{margin-top:.6rem}
 @media(max-width:550px){#models .kv85-model-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}#models .kv85-model-categories button{min-height:45px;font-size:.73rem;padding:.42rem .2rem;white-space:normal}}
+
+/* One picker, the periodic table; no duplicate platform select. */
+#models .kv84-gallery-layout{scroll-margin-top:120px}
+#models .kv86-catalog-toggle{display:flex;align-items:center;justify-content:space-between;gap:.45rem;min-height:44px;padding:.48rem .65rem;cursor:pointer;border-radius:9px;color:#eff4ff;background:#203552}
+#models .kv86-element-catalog[open] .kv86-catalog-toggle{margin-bottom:4px}
+#models .kv86-catalog-toggle strong{font-size:.85rem}
+#models .kv86-catalog-picked{color:#cee0fc;font-size:.78rem;text-align:right}
+#models .kv86-catalog-picked::after{content:' ▾';margin-left:3px;color:#bacdf9}
+#models .kv86-element-catalog[open] .kv86-catalog-picked::after{content:' ▴'}
+#models .kv86-catalog-toggle:focus-visible{outline:2px solid #d3b8ff;outline-offset:3px}
+#models .kv86-element-catalog .kv79-table[data-filtered=true]{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));grid-template-rows:none;grid-auto-rows:minmax(55px,auto);min-width:0}
+#models .kv86-no-results{grid-column:1/-1;margin:6px;color:#d3e3ff;font-size:.85rem}
+#models .kv86-element-context{display:grid;gap:8px;margin:.65rem 0 .8rem}
+#models .kv86-element-context div{border-left:2px solid #788ed0;padding:.28rem 0 .28rem .62rem}
+#models .kv86-element-context h4{margin:0;color:#eef5ff;font:750 .86rem/1.25 system-ui}
+#models .kv79-facts .kv86-element-context p{margin:.18rem 0 0;font-size:.86rem;line-height:1.47;color:#cfe0f8}
+#models .kv86-element-context a{justify-self:start;font-size:.72rem;margin:0 .62rem;text-underline-offset:2px}
+@media(max-width:780px){#models .kv84-gallery-layout .kv86-element-catalog{grid-row:1;padding:0;background:none;border-radius:10px}#models .kv84-gallery-layout .kv86-element-catalog[open]{padding:8px;background:#182743}#models .kv84-gallery-layout .kv79-detail{grid-row:2}}
+.kv86-model-top-controls{display:flex;justify-content:flex-end}
+#models .kv86-data-button{min-height:44px}
+#models .kv86-data-button[aria-expanded=true]{border-color:#bb9df8;background:#5a477d}
+#models #kv86AtomicData{scroll-margin-top:122px}
+#models #kv86AtomicData[hidden]{display:none!important}
+#models .kv86-gallery-layout{scroll-margin-top:120px}
+#models .kv86-element-catalog .kv84-elements-legend summary{padding:.2rem 0;min-height:32px;font-size:.77rem}

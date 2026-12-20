@@ -67,9 +67,8 @@
     const intro=el('div',undefined,'kv82-orbit-intro');
     intro.append(el('small','ELEKTRON KATMANLARI'),el('h3','Orbital Mikroskobu'),el('p','Atomu ve alt kabuğu seç. s ve p şekillerini döndür, p eksenlerini tek tek ayır. d ve f için elektron doluluğunu incele.'));
     const chooser=el('label','Model atomu','kv82-orbit-chooser'), select=el('select');
-    const atlasSelect=gallery.querySelector('.kv84-element-select select');
-    for(const [index,source] of [...(atlasSelect?.options||[])].entries()){
-      const option=el('option',source.textContent);option.value=String(index+1);select.append(option);
+    for(const d of gallery.kv86Elements||[]){
+      const option=el('option',d.z+' · '+d.name+' ('+d.symbol+')');option.value=String(d.z);select.append(option);
     }
     if(!select.options.length)for(const [index,symbol] of FIRST.entries()){
       const option=el('option',(index+1)+' · '+symbol);option.value=String(index+1);select.append(option);
@@ -110,11 +109,6 @@
     explorer.append(intro,chooser,summary,zones,axisGroup,layout,action,sourceLink);
     gallery.after(explorer);
     intro.tabIndex=-1;
-    function jumpToOrbitals(){
-      window.KV85Studio?.openCategory('orbitals',{scroll:true});
-      intro.focus({preventScroll:true});
-      if(!window.KV85Studio)explorer.scrollIntoView({block:'start',behavior:'auto'});
-    }
     function projection([x,y,z]) {
       const h=Math.cos(yaw)*x+Math.sin(yaw)*z;
       const d=Math.cos(yaw)*z-Math.sin(yaw)*x;
@@ -245,8 +239,7 @@
         if(term.textContent.includes('atom kütlesi')&&value&&/^\d/.test(value.textContent))value.textContent=trNumber(value.textContent);
       }
       if(LOOK[z])rows.append(el('dt','Görünüş'),el('dd',LOOK[z]));
-      const orbLink=button('Bu elementin orbitallerini incele',()=>{chooseAtom(z);jumpToOrbitals()},'kv79-control kv84-orbit-link');
-      orbLink.setAttribute('aria-controls','kv82Orbital');facts.append(orbLink);
+      chooseAtom(z);
     }
     new MutationObserver(enhanceFacts).observe(facts,{childList:true});
     enhanceFacts();chooseAtom(selectedZ(gallery));

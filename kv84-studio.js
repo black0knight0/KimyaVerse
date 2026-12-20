@@ -3,7 +3,8 @@
  'use strict';
  const categories=[
    ['history','Atom Modelleri'],['elements','Element Atomları'],['molecules','Moleküller'],
-   ['orbitals','Orbitaller'],['structures','Kristaller ve Yapılar'],['tools','Laboratuvar Araçları']
+   ['orbitals','Orbitaller'],['structures','Kristaller ve Yapılar'],['tools','Laboratuvar Araçları'],
+   ['orbital-shapes','Orbital Şekilleri']
  ];
  function mount(){
    const page=document.getElementById('models'),header=page?.querySelector('.sectionhead');
@@ -14,8 +15,8 @@
    tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','3D model kategorileri');
    const stage=document.createElement('div');stage.className='kv85-model-stage';
    const panes=new Map(),buttons=new Map(),choices=new Map();
-   const disclosures=new Map();
-   let selected='',engineGroup='';
+   const nativeGroups={molecules:'molecules',structures:'structures','orbital-shapes':'orbitals'};
+   let selected='',engineGroup='',atomChoice=null;
    for(const [key,label] of categories){
      const control=document.createElement('button');control.type='button';control.id='kv85Tab-'+key;
      control.dataset.modelCategory=key;control.textContent=label;control.setAttribute('role','tab');control.setAttribute('aria-controls','kv85Pane-'+key);
@@ -29,16 +30,30 @@
    legacyTabs.hidden=true;legacyTabs.setAttribute('aria-hidden','true');
    const legacyHeading=legacy.querySelector('h2');
    if(legacyHeading)legacyHeading.hidden=true;
-   for(const [key,title,engine] of [['elements','Atomların Bohr modelleri','atoms'],['orbitals','Klasik 3D orbital şekilleri','orbitals']]){
-     const disclosure=document.createElement('details');disclosure.className='kv85-model-detail';
-     const summary=document.createElement('summary');summary.textContent=title;disclosure.append(summary);
-     panes.get(key).append(disclosure);disclosures.set(key,{disclosure,engine});
-     summary.addEventListener('click',event=>{
-       if(selected!==key)return;
-       event.preventDefault();
-       disclosure.open=!disclosure.open;
-       if(disclosure.open)renderLegacy(engine);else refreshCanvas();
-     });
+   // Bohr and historical atoms share the one existing Model seç control.
+   picker.addEventListener('change',()=>{
+     if(selected!=='history')return;
+     const option=picker.selectedOptions[0],group=option?.dataset.atomGroup;
+     if(!group)return;
+     modelGroup=group;engineGroup=group;atomChoice={group,id:option.value};
+     window.renderModelTabs?.();
+   },true);
+   function renderAtoms(){
+     const opts=[];
+     for(const [group,label] of [['history','Tarihsel atom modelleri'],['atoms','Elementlerin Bohr modelleri']]){
+       const source=MODEL_GROUPS[group];if(!source?.length)continue;
+       const optgroup=document.createElement('optgroup');optgroup.label=label;
+       for(const model of source){
+         const option=document.createElement('option');option.value=model.id;option.textContent=model.name;
+         option.dataset.atomGroup=group;opts.push(option);optgroup.append(option);
+       }
+       if(group==='history')picker.replaceChildren();
+       picker.append(optgroup);
+     }
+     const current=opts.find(o=>o.dataset.atomGroup===atomChoice?.group&&o.value===atomChoice?.id)||opts[0];
+     if(!current)return;
+     current.selected=true;modelGroup=current.dataset.atomGroup;engineGroup=modelGroup;
+     window.renderModelTabs?.();window.setModel?.(current.value);refreshCanvas();
    }
    function refreshCanvas(){
      requestAnimationFrame(()=>{
@@ -68,12 +83,10 @@
      }
      if(key!==selected){
        selected=key;
-       const advanced=disclosures.get(key);
-       if(['history','molecules','structures'].includes(key)){
-         panes.get(key).append(legacy);renderLegacy(key);
-       }else if(advanced){
-         advanced.disclosure.append(legacy);
-         if(advanced.disclosure.open)renderLegacy(advanced.engine);else refreshCanvas();
+       if(key==='history'){
+         panes.get(key).append(legacy);renderAtoms();
+       }else if(nativeGroups[key]){
+         panes.get(key).append(legacy);renderLegacy(nativeGroups[key]);
        }else{
          refreshCanvas();
        }
@@ -93,7 +106,7 @@
      if(next===undefined)return;
      event.preventDefault();selectCategory(keys[next],{focus:true});
    });
-   window.KV85Studio={openCategory:selectCategory,canvasVisible:()=>['history','molecules','structures'].includes(selected)||!!disclosures.get(selected)?.disclosure.open};
+   window.KV85Studio={openCategory:selectCategory,canvasVisible:()=>selected==='history'||Boolean(nativeGroups[selected])};
    selectCategory('history');
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
