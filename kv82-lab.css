@@ -1,36 +1,4 @@
-/* Layered glass, flexible dye comparisons and a compact spectroscope. */
-.kv82-lab .kv76-glass {background:#dcebf8}
-.kv82-lab .kv76-glass #kv76liquid,.kv82-lab .kv76-glass #kv76surface {
-  transition:fill .42s ease, opacity .22s ease;
-}
-.kv82-lab .kv76-glass #kv76stream {
-  stroke:#eaf8ff; stroke-dasharray:8 4; stroke-width:4;
-}
-.kv82-lab .kv82-pour #kv76stream {animation:kv82-stream .4s linear infinite}
-.kv82-lab .kv82-pour #kv76surface {animation:kv82-ripple .52s ease-out;transform-box:fill-box;transform-origin:center}
-.kv82-lab .kv76-glass.mix #kv76surface {animation:kv76Swirl .6s ease 2}
-@keyframes kv82-stream {to{stroke-dashoffset:-24}}
-@keyframes kv82-ripple {40%{transform:scaleY(1.3) rotate(-2deg)}}
-.kv82-glass-marks path {stroke:#486b87;stroke-width:1.4}
-.kv82-glass-marks text {fill:#254c6b;font:600 12px system-ui}
-.kv82-mote {fill:#e8f9ff;stroke:#4682ad;stroke-width:.55;opacity:.84;
-  animation:kv82-drift var(--kv82-motion, 1.8s) var(--delay, 0s) ease-in-out infinite alternate}
-@keyframes kv82-drift {to{transform:translate(var(--dx, 4px),var(--kv82-dy, -3px))}}
-.kv82-indicator,.kv82-energy {border-top:1px solid #7089b37a;margin-top:14px;padding-top:12px}
-.kv82-indicator[hidden],.kv82-energy[hidden]{display:none!important}
-.kv82-indicator h4,.kv82-energy h4 {margin:0;color:#eff5ff;font-size:15px}
-.kv82-reading,.kv82-energy p {font-size:12px;margin:6px 0 10px}
-.kv82-dye-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 10px}
-.kv82-dye {position:relative;overflow:hidden;display:grid;grid-template-columns:.8rem minmax(0,1fr);
-  gap:3px 7px;align-items:center;padding:12px 7px 8px;text-align:left;background:#263752;border-color:#7085aa;
-  border-radius:10px;letter-spacing:0}
-.kv82-dye strong,.kv82-dye small {grid-column:1/-1;overflow-wrap:anywhere}
-.kv82-dye strong {font-size:12px}.kv82-dye small {font:500 10px/1.3 system-ui}
-.kv82-dye .kv82-dye-strip {position:absolute;top:0;left:0;right:0;height:4px}
-.kv82-dye-dot {height:.75rem;width:.75rem;border-radius:50%;background:var(--kv82-dye);
-  box-shadow:inset 0 0 0 1px #ffffffa0}
-.kv82-dye-result {font-size:11px;color:#f3f8ff}
-.kv82-energy progress {display:block;width:100%;height:8px;margin:12px 0;accent-color:#be9aff}
+/* KV82 spectrum and laboratory-card illustration. */
 .kv82-spectrum {background:radial-gradient(ellipse at 48% -45%,#384e7e 0,#17243d 64%)}
 .kv82-spectrum > small:first-child {color:#c3b8fa;letter-spacing:.125em;font-size:10px;font-weight:800}
 .kv82-spectrum h3 {margin-top:6px}
@@ -47,21 +15,6 @@
 .kv82-spectrum-list {display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .kv82-spectrum-list button {font-size:12px}
 .kv82-spectrum-readout {font-weight:700;color:#fff!important}
-@media(prefers-reduced-motion:reduce) {
-  .kv82-lab .kv76-glass #kv76liquid,.kv82-lab .kv76-glass #kv76surface {transition:none}
-  .kv82-lab .kv82-pour #kv76stream,.kv82-lab .kv82-pour #kv76surface,.kv82-lab .kv76-glass.mix #kv76surface,.kv82-mote {animation:none}
-}
 .kv78-lab-art[data-art=spectrum] {
   background:linear-gradient(90deg,transparent 15%,#8c7aff 16% 18%,transparent 20% 31%,#68caff 32% 34%,transparent 36% 59%,#ffde7a 60% 62%,transparent 64% 77%,#ff797f 78% 80%,transparent 82%),linear-gradient(145deg,#2f4066,#181b33);
 }
-.kv82-visual-column {min-width:0}
-.kv82-visual-column > h4 {font-size:14px;margin:14px 0 4px;color:#eff5ff}
-.kv82-glass-readout {position:absolute;z-index:1;top:9px;left:9px;pointer-events:none;
-  color:#162d49;background:#f2f9ffed;border:1px solid #8099b6;border-radius:8px;
-  padding:5px 7px;font:750 11px/1.15 system-ui;box-shadow:0 3px 10px #20395825}
-.kv82-lab .kv76-inspector {align-self:start}
-.kv82-lab .kv76-materials {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.kv82-lab .kv76-bottle {min-width:0;min-height:57px;flex-direction:row;gap:8px;text-align:left}
-.kv82-lab .kv76-bottle-icon {width:19px;height:26px;flex:none}
-.kv82-lab .kv76-bottle-icon:before {left:3px;width:8px;height:6px;top:-5px}
-.kv82-lab .kv76-bottle-icon:after {height:8px;top:10px}

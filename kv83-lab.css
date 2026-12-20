@@ -1,0 +1,100 @@
+/* KimyaVerse V83 • one scene, one active instrument, responsive glass lab. */
+.kv83-lab {
+ --kv83-liquid:#93c8e6;--kv83-pour:#8edafa;
+ color:#eef3fd;background:linear-gradient(155deg,#1d2c4b,#171d35 75%);
+ border:1px solid #6e7da4;border-radius:20px;padding:clamp(11px,2vw,23px);
+ max-width:920px;margin:auto;min-width:0;
+}
+.kv83-lab-intro small {font-weight:800;color:#c9bdf7;letter-spacing:.13em;font-size:.67rem}
+.kv83-lab-intro h3 {font-size:clamp(23px,3.8vw,34px);margin:2px 0}
+.kv83-lab-intro p,.kv83-lab-sheet p {color:#d0dcf1;margin:2px 0 12px;line-height:1.42}
+.kv83-lab-stage {position:relative;min-width:0;isolation:isolate;border-radius:15px;overflow:hidden;border:1px solid #8ca3c8;box-shadow:0 12px 25px #050b1d54;background:#14213e}
+.kv83-lab-stage>svg {width:100%;height:auto;display:block;max-height:386px}
+.kv83-fluid {transition:transform .47s cubic-bezier(.18,.74,.33,1),opacity .22s}
+.kv83-fluid-hue {stop-color:var(--kv83-liquid);transition:stop-color .42s ease}
+.kv83-liquid-surface {fill:var(--kv83-liquid);stroke:#f2faff;stroke-opacity:.49;stroke-width:1.2;transition:fill .42s}
+.kv83-lab-graduation {fill:#edf5ff;stroke:#eef7fe;stroke-width:1.1;opacity:.86}
+.kv83-lab-graduation text {stroke:none;font:600 10px system-ui}
+.kv83-lab-jet {stroke:var(--kv83-pour);stroke-width:3.5;stroke-dasharray:9 4;opacity:0}
+.kv83-pouring:not(.kv83-granules) .kv83-lab-jet {animation:kv83-jet .52s linear both}
+.kv83-lab-droplets circle {fill:var(--kv83-pour);stroke:#f1f8ff;stroke-width:.45;opacity:0}
+.kv83-pouring .kv83-lab-droplets circle {animation:kv83-fall .36s ease-in both}
+.kv83-pouring .kv83-liquid-surface,.kv83-stir .kv83-liquid-surface {transform-box:fill-box;transform-origin:center;animation:kv83-wave .61s ease-out both}
+.kv83-stir .kv83-fluid-reflection {transform-box:fill-box;transform-origin:center;animation:kv83-wave .64s ease-out both}
+.kv83-heat-glow {opacity:var(--kv83-heat,0);transition:opacity .25s}
+.kv83-lab-motes circle {fill:#e1f8ff;stroke:#6da6d3;stroke-width:.36;opacity:.76;animation:kv83-circulate var(--kv83-motion) ease-in-out infinite alternate}
+@keyframes kv83-jet {0%,100%{opacity:0}16%,51%{opacity:.86}70%{opacity:.32}100%{stroke-dashoffset:-37}}
+@keyframes kv83-fall {0%{opacity:0;transform:translateY(0)}20%{opacity:1}70%{opacity:.8}100%{opacity:0;transform:translateY(var(--kv83-fall))}}
+@keyframes kv83-wave {0%,100%{transform:scaleY(1)}35%{transform:scaleY(1.5) rotate(1.8deg)}67%{transform:scaleY(.86) rotate(-1.7deg)}}
+@keyframes kv83-circulate {from{transform:translate(-1px,0)}to{transform:translate(4px,-5px)}}
+.kv83-lab-live {position:absolute;top:8px;left:8px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none;max-width:49%;font-size:clamp(9px,1.3vw,12px)}
+.kv83-lab-live span {border-radius:7px;border:1px solid #a0bcdd7a;background:#142039eb;color:#e6f4ff;padding:.23em .47em;font-weight:700;white-space:nowrap}
+.kv83-lab-tools {position:absolute;inset:0;pointer-events:none}
+.kv83-tool {position:absolute;right:13px;
+ display:flex;align-items:center;gap:.4em;pointer-events:auto;min-height:44px;
+ appearance:none;color:#f4f7ff;font:750 clamp(11px,1.5vw,14px)/1.15 system-ui;cursor:pointer;
+ padding:6px 10px;background:#243856e8;border:1px solid #9eb0d2;border-radius:10px;
+ box-shadow:0 4px 12px #050f24ac;white-space:nowrap
+}
+.kv83-tool[aria-expanded=true] {background:#5a4a88;border-color:#d4c5ff;box-shadow:0 0 0 1px #c6b7f066,0 4px 14px #0d1232bb}
+.kv83-tool[data-tool=pour] {top:16%}
+.kv83-tool[data-tool=vessel] {top:51%;left:13px;right:auto}
+.kv83-tool[data-tool=heat] {bottom:9%}
+.kv83-tool svg {width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.kv83-tool:focus-visible,.kv83-lab-btn:focus-visible,.kv83-lab-option:focus-visible,.kv83-heat-control input:focus-visible{outline:3px solid #d8c7ff;outline-offset:2px}
+.kv83-lab-sheet {border:1px solid #6f80ab;border-radius:13px;padding:11px;margin-top:9px;background:#202d4b}
+.kv83-lab-sheet-head {display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:7px}
+.kv83-lab-sheet-head h4 {font-size:1rem;color:#f1f5ff;margin:0}
+.kv83-lab-sheet-head p {font-size:12px;margin:3px 0 0}
+.kv83-dose {display:flex;gap:3px;align-items:center;padding:3px;border:1px solid #7d8fb8;border-radius:10px;background:#18253f;flex:none}
+.kv83-dose output {font-size:12px;font-weight:750;white-space:nowrap;padding:0 3px}
+.kv83-lab-btn {min-height:44px;border-radius:9px;border:1px solid #8498c2;color:#f0f5ff;background:#354c76;font:700 12px/1.2 system-ui;cursor:pointer;padding:6px 10px}
+.kv83-lab-btn:hover,.kv83-lab-option:hover {background:#485f91}
+.kv83-dose button {min-width:35px;min-height:38px;font-size:18px;padding:0 4px;background:#465e8b}
+.kv83-lab-btn:disabled {opacity:.56;cursor:not-allowed}
+.kv83-lab-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kv83-lab-option {display:flex;align-items:center;min-width:0;min-height:48px;gap:7px;padding:6px;
+ border-radius:9px;border:1px solid #6980a7;color:#f4f7ff;background:#2c4269;text-align:left;cursor:pointer}
+.kv83-lab-option[aria-disabled=true] {opacity:.59;cursor:default}
+.kv83-lab-option i {display:block;height:20px;width:13px;border-radius:4px 4px 5px 5px;flex:none;
+ border:1px solid #d6e9ffcc;box-shadow:inset 3px 0 5px #ffffff95,1px 2px 4px #172238;background:var(--kv83-material)}
+.kv83-lab-option strong,.kv83-lab-option small {display:block;overflow-wrap:anywhere}
+.kv83-lab-option strong {font-size:12px;line-height:1.2}
+.kv83-lab-option small,.kv83-lab-foot,.kv83-lab-sheet small {font:500 11px/1.25 system-ui;color:#d1def5}
+.kv83-lab-foot {display:block;margin-top:5px;color:#aebfdf}
+.kv83-lab-note {font-size:13px;line-height:1.35;min-height:1.35em;color:#d4e5ff;margin:9px 0 0}
+.kv83-content-list {display:grid;gap:4px;margin-bottom:8px}
+.kv83-lab-quantity {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;
+ border-bottom:1px solid #54668d;padding:4px 0;font-size:.81rem}
+.kv83-lab-quantity small {grid-column:1/-1;line-height:1.4}
+.kv83-heat-control,.kv83-panel-actions {display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:4px 0 6px}
+.kv83-heat-control input {flex:1;min-width:120px;accent-color:#c3acf6}
+.kv83-heat-note {font-size:13px}
+@media(max-width:630px) {
+ .kv83-lab-options {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kv83-lab-stage>svg {max-height:none}
+}
+@media(max-width:440px) {
+ .kv83-lab-intro p {font-size:13px}
+ .kv83-tool {right:5px;gap:3px;padding:5px;min-height:39px}
+ .kv83-tool[data-tool=vessel] {left:5px}
+ .kv83-tool svg {width:15px;height:15px}
+ .kv83-lab-option strong {font-size:11px}
+ .kv83-lab-option small {font-size:10px}
+ .kv83-lab-sheet {padding:8px}
+ .kv83-lab-sheet-head p {font-size:11px}
+ .kv83-dose button {min-width:30px;min-height:34px}
+}
+@media(prefers-reduced-motion:reduce) {
+ .kv83-fluid,.kv83-fluid-hue,.kv83-liquid-surface,.kv83-heat-glow {transition:none}
+ .kv83-lab-stage *, .kv83-lab-stage .kv83-lab-motes circle {animation:none!important}
+}
+@media(max-width:440px){
+ .kv83-tool{min-height:44px}
+ .kv83-tool[data-tool=vessel]{top:auto;bottom:12%}
+}
+.kv83-tool-hotspot {fill:transparent;stroke:transparent;stroke-width:1.2;cursor:pointer;pointer-events:all}
+@media (hover:hover) {.kv83-tool-hotspot:hover {fill:#d5c5ff0b;stroke:#d5c5ff75}}
+.kv83-lab-sheet[hidden]{display:none!important}
+#lab #kv76Lab {scroll-margin-top:112px}
+.kv83-lab-stage {background:linear-gradient(#0e162c 0%,#263758 63%,#263758 67.3%,#99a8c4 67.4%,#6a7897 72.2%,#283653 100%)}

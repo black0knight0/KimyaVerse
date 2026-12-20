@@ -32,22 +32,29 @@ const periodOf=d=>d.period===8?6:d.period===9?7:d.period;
 const blockOf=d=>d.period>7?'f':d.z===2||d.group<=2?'s':d.group>=13?'p':'d';
 const aGroup=d=>d.group<=2?d.group+'A':d.group>=13?(d.group-10)+'A':null;
 const basic=DATA.slice(0,20);
-function mountAcademy(page,grid){
+function mountAcademy(page,grid,table){
  if($('kv80Academy'))return;
  const root=make('section',undefined,'kv80-academy');root.id='kv80Academy';
- const header=make('header',undefined,'kv80-header'),intro=make('div');intro.append(make('small','KİMYAVERSE · 9. SINIF TEMELLERİ'),make('h2','Periyodik Tabloyu Öğren'),make('p','Ezber yerine keşfet, dene ve nedenini öğren.'));header.append(intro);
- const nav=make('div',undefined,'kv80-nav'),body=make('div');root.append(header,nav,body);page.insertBefore(root,page.querySelector('.kv50-pt-legend'));
- let tab,host,selectedFamily='alkali',gameMode='family',run=null;const panels=new Map(),highlights=new Map();
+ const nav=make('div',undefined,'kv80-nav'),body=make('div');nav.setAttribute('role','group');nav.setAttribute('aria-label','Periyodik tablo bölümleri');root.append(nav,body);page.insertBefore(root,table);
+ const dialog=make('dialog',undefined,'kv83-table-dialog'),dialogHead=make('div',undefined,'kv83-table-dialog-head');
+ const dialogTitle=make('h2','Periyodik tablo');dialogTitle.id='kv83TableDialogTitle';dialog.setAttribute('aria-labelledby',dialogTitle.id);
+ const dismiss=btn('Kapat',()=>dialog.close());dialogHead.append(dialogTitle,dismiss);dialog.append(dialogHead);document.body.append(dialog);
+ let opener=null;
+ function closeTable(){hide();if(dialog.open)dialog.close()}
+ dialog.addEventListener('close',()=>{hide();document.body.append(popup);if(tab==='families')host.append(table);else table.remove();if(opener?.isConnected)opener.focus();opener=null;});
+ dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeTable();});
+ const openTableButton=()=>btn('Tabloyu aç',e=>{opener=e.currentTarget;hide();dialog.append(table,popup);dialog.showModal();dismiss.focus()},'kv80-btn kv83-table-open');
+ let tab,host,selectedFamily=null;const panels=new Map(),highlights=new Map();
  const cells=()=>[...grid.querySelectorAll('.kv50-element')];
  function highlight(test){highlights.set(tab,test);cells().forEach(cell=>{const d=DATA[+cell.dataset.atomic-1];cell.classList.toggle('kv80-dim',!!test&&!test(d));cell.classList.toggle('kv80-hit',!!test&&test(d))})}
- const renderers={families,shell,quiz,trends,locate};
- function switchTab(id){if(id===tab)return;tab=id;for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.mode===id));const existed=panels.has(id);host=panels.get(id)||make('div',undefined,'kv80-host');panels.set(id,host);body.replaceChildren(host);highlight(highlights.get(id)||null);if(!existed)renderers[id]()}
- for(const [id,label] of [['families','Element aileleri'],['shell','Grup / periyot'],['locate','Tabloda bul'],['quiz','Mini oyun'],['trends','Özellikler']]){const b=btn(label,()=>switchTab(id));b.dataset.mode=id;nav.append(b)}
+ const renderers={families,shell,quiz,trends};
+ function switchTab(id){if(id===tab)return;closeTable();hide();table.remove();tab=id;for(const b of nav.children)b.setAttribute('aria-pressed',String(b.dataset.mode===id));const existed=panels.has(id);host=panels.get(id)||make('div',undefined,'kv80-host');panels.set(id,host);body.replaceChildren(host);highlight(highlights.get(id)||null);if(!existed)renderers[id]();if(id==='families')host.append(table)}
+ for(const [id,label] of [['families','Tablo ve aileler'],['shell','Grup / periyot'],['quiz','Soru bankası'],['trends','Özellikler']]){const b=btn(label,()=>switchTab(id));b.dataset.mode=id;nav.append(b)}
  function families(){
-  const list=make('div',undefined,'kv80-family-grid'),detail=make('div',undefined,'kv80-detail');host.append(make('p','Bir aileye dokun; aşağıdaki gerçek periyodik tabloda o sütun da aydınlansın.'),list,detail);
-  for(const [id,name,g,e,examples,note] of MAIN_FAMILIES){const b=btn('',()=>{selectedFamily=id;update()},'kv80-family');b.dataset.family=id;b.style.setProperty('--fc',COLORS[id]||'#a6b9f4');b.append(make('small',g),make('strong',name),make('span',examples));list.append(b)}
-  function update(){const [id,name,g,e,examples,note]=MAIN_FAMILIES.find(x=>x[0]===selectedFamily);for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.family===id));highlight(d=>d.group===familyGroup[id]&&d.period<=7&&(id!=='alkali'||d.z!==1));detail.replaceChildren(make('h3',name+' · '+g),make('p','Son katman: '+e+' elektron'+(id==='noble'?' (*He: 2)':'')),make('p',note),make('small','A grubu gösterimi, okulda kullanılan eski gösterimdir; modern sütun numarası da yanında yazıyor.'),btn('Tablodaki yerini gör ↓',()=>grid.scrollIntoView?.({block:'center'})))}
-  host.append(btn('Tüm tabloyu göster',()=>highlight(null)));update()
+  const list=make('div',undefined,'kv80-family-grid'),detail=make('div',undefined,'kv80-detail');host.append(make('p','Bir aileye dokunarak üyelerini tabloda vurgula. Bir elemente dokunarak bilgilerine bak.'),list,detail);
+  for(const [id,name,g,e,examples,note] of MAIN_FAMILIES){const b=btn('',()=>{selectedFamily=id;update()},'kv80-family');b.dataset.family=id;b.style.setProperty('--fc',COLORS[id]||'#a6b9f4');b.append(make('small',g),make('strong',name));list.append(b)}
+  function update(){const family=MAIN_FAMILIES.find(x=>x[0]===selectedFamily);for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.family===selectedFamily));detail.hidden=!family;if(!family){highlight(null);detail.replaceChildren();return}const [id,name,g,e,examples,note]=family;highlight(d=>d.group===familyGroup[id]&&d.period<=7&&(id!=='alkali'||d.z!==1));detail.replaceChildren(make('h3',name+' · '+g),make('p','Son katman: '+e+' elektron'+(id==='noble'?' (*He: 2)':'')),make('p',note),make('p','Örnekler: '+examples),make('small','A grubu gösterimi, okulda kullanılan eski gösterimdir; modern sütun numarası da yanında yazıyor.'),btn('Tablodaki yerini gör ↓',()=>grid.scrollIntoView?.({block:'center'})))}
+  host.append(btn('Tüm tabloyu göster',()=>{selectedFamily=null;update()}));update()
  }
  function shell(){const select=make('select');select.setAttribute('aria-label','İlk 20 elementten seç');for(const d of basic){const o=make('option',d.sym+' · '+d.name);o.value=d.z;select.append(o)}select.value='11';const panel=make('div',undefined,'kv80-shell-panel'),detail=make('div',undefined,'kv80-detail');const rule=make('details',undefined,'kv80-detail');rule.append(make('summary','Blok nedir?'),make('p','Periyot satırdır, grup sütundur. Na: [Ne] 3s¹ → 3. periyot, 1A (1), s bloğu. Al: [Ne] 3s² 3p¹ → 3. periyot, 3A (13), p bloğu. Periyot aynı ama dolan alt kabuk farklı.'),make('p','Dikkat: He, 18. gruptadır ama 1s² dizilimiyle s bloğundadır.'));
   host.append(make('p','İlk 20 element için elektron katmanlarını incele. Elektron bulunan katman sayısı periyodu, son katmandaki elektron sayısı A grubunu verir (He istisna).'),select,panel,detail,rule);
@@ -57,27 +64,21 @@ function mountAcademy(page,grid){
   panel.replaceChildren(svg);detail.replaceChildren(make('h3',d.name+' · '+s.join(' – ')),make('p',s.length+' elektron bulunan katman → '+d.period+'. periyot'),make('p',d.z===2?'Helyum: 2 elektronla dolu ilk katman → 8A / 18. grup.':s.at(-1)+' son katman elektronu → '+aGroup(d)+' / '+d.group+'. grup.'),make('small','Nötr atomun temel hâli. Bu kısayol ilk 20 element için kullanılıyor.'));highlight(x=>x.z===d.z)}
   select.onchange=draw;draw()
  }
- function locate(){let pool=mix(basic),i=0,score=0;const prompt=make('h3'),status=make('p'),board=make('div',undefined,'kv80-mini-grid'),next=btn('Sonraki element →',()=>{i++;draw()});host.append(make('p','Sorudaki elementi, sembolleri gizlenmiş ilk 20 element tablosunda bul.'),prompt,board,status,next);status.setAttribute('role','status');
- function draw(){board.replaceChildren();status.textContent='';next.disabled=true;if(i===pool.length){prompt.textContent='Tur tamamlandı! '+score+' / '+pool.length;next.textContent='Yeniden oyna';next.disabled=false;next.onclick=()=>{pool=mix(basic);i=0;score=0;next.textContent='Sonraki element →';next.onclick=()=>{i++;draw()};draw()};return}const target=pool[i];prompt.textContent=(i+1)+' / '+pool.length+' · '+target.name+' nerede?';let locked=false;for(const d of basic){const b=btn('?',()=>{if(locked)return;locked=true;const correct=d.z===target.z;if(correct)score++;status.textContent=(correct?'Doğru! ':'Doğru yer: ')+target.sym+' · '+target.period+'. periyot · '+aGroup(target);for(const cell of board.children){const x=DATA[+cell.dataset.z-1];cell.textContent=x.sym;cell.disabled=true;if(x.z===target.z)cell.classList.add('right');else if(x.z===d.z)cell.classList.add('wrong')}next.disabled=false;highlight(x=>x.z===target.z)},'kv80-mini-cell');b.dataset.z=d.z;b.style.gridRow=d.period;b.style.gridColumn=d.group;b.setAttribute('aria-label',d.period+'. periyot, '+d.group+'. grup');board.append(b)}highlight(null)}draw()}
- function quiz(){const modes=make('div',undefined,'kv80-nav'),area=make('div');for(const [id,label] of [['family','Ailesini bul'],['group','Grubunu bul'],['period','Periyodunu bul'],['kind','Metal / ametal']]){const b=btn(label,()=>{gameMode=id;start()});b.dataset.mode=id;modes.append(b)}host.append(modes,area);
- function start(){for(const b of modes.children)b.setAttribute('aria-pressed',String(b.dataset.mode===gameMode));const pool=mix(basic.filter(d=>gameMode!=='family'||['alkali','earth','halogen','noble'].includes(d.cat))).slice(0,10);run={pool,i:0,score:0,missed:[],retry:false};draw()}
- function question(d){if(gameMode==='family'){const choices=['Alkali metal','Toprak alkali metal','Halojen','Soy gaz'];return ['Hangi aileye ait?',d.category,choices,d.sym+' → '+aGroup(d)+' / '+d.group+'. grup.']}
- if(gameMode==='group')return ['Hangi A grubunda?',aGroup(d),[aGroup(d),...mix(['1A','2A','3A','4A','5A','6A','7A','8A'].filter(x=>x!==aGroup(d))).slice(0,3)],d.z===2?'He istisnadır; 8A grubundadır.':'Son katmanında '+shell20[d.z].at(-1)+' elektron var.'];
- if(gameMode==='period')return ['Kaçıncı periyotta?',String(d.period),['1','2','3','4'],shell20[d.z].length+' elektron bulunan katmanı var.'];
- const type=['alkali','earth','post','transition'].includes(d.cat)?'Metal':d.cat==='metalloid'?'Yarı metal':'Ametal';return ['Hangi element türü?',type,['Metal','Ametal','Yarı metal'],d.sym+' → '+d.category+(d.cat==='noble'||d.cat==='halogen'?' (ilk 20 element kapsamında ametal).':'.')]}
- function draw(){area.replaceChildren();if(run.i>=run.pool.length){area.append(make('h3',run.score+' / '+run.pool.length+' doğru'),make('p',run.missed.length?'Yanlış yaptığın elementleri yeniden çalışabilirsin.':'Harika, bütün soruları doğru yaptın!'));if(run.missed.length)area.append(btn('Yanlışlarımı tekrar et',()=>{run={pool:mix(run.missed),i:0,score:0,missed:[],retry:true};draw()}));area.append(btn('Yeni tur',start));return}const d=run.pool[run.i],[q,answer,opts,why]=question(d),choices=make('div',undefined,'kv80-answers'),feedback=make('p');feedback.setAttribute('role','status');let locked=false;const next=btn('Sonraki →',()=>{run.i++;draw()});next.disabled=true;area.append(make('small',(run.i+1)+' / '+run.pool.length+' · '+run.score+' doğru'),make('h3',d.sym+' · '+d.name+' — '+q),choices,feedback,next);for(const opt of mix(opts)){const b=btn(opt,()=>{if(locked)return;locked=true;const ok=opt===answer;if(ok)run.score++;else run.missed.push(d);for(const item of choices.children){item.disabled=true;if(item.textContent===answer)item.classList.add('right');else if(item===b)item.classList.add('wrong')}feedback.textContent=(ok?'Doğru! ':'Doğru cevap: '+answer+'. ')+why;next.disabled=false;highlight(x=>x.z===d.z)});choices.append(b)}highlight(null)}start()
+ // The assessment has its own panel. The one real table is mounted only on demand.
+ function quiz(){
+   if(window.KV83Questions)window.KV83Questions.mount(host,{basic,shell20,aGroup,blockOf,openTableButton});
  }
  function trends(){window.KV82Trends?.mount(host,DATA);const cards=[['Atom yarıçapı','←  ↓','Genel olarak sola ve aşağıya doğru artar.'],['Elektronegatiflik','→  ↑','Genel olarak sağa ve yukarıya doğru artar. Soy gazlar genellikle bu karşılaştırmaya alınmaz.'],['İyonlaşma enerjisi','→  ↑','Genel olarak sağa ve yukarıya doğru artar; bazı istisnalar vardır.'],['Metalik özellik','←  ↓','Genel olarak sola ve aşağıya doğru artar.']];const g=make('div',undefined,'kv80-family-grid');for(const [title,arrows,info] of cards){const b=make('div',undefined,'kv80-trend');b.append(make('strong',title),make('span',arrows),make('p',info));g.append(b)}host.append(g,make('p','İyonlaşma enerjisi: gaz hâlindeki nötr atomdan elektron koparmak için gereken enerji. Elektronegatiflik: bağdaki elektronları çekme eğilimi.'))}
  switchTab('families')
 }
 
 function render(){const nav=document.querySelector('nav.mainnav');const main=document.querySelector('main.wrap');if(!nav||!main||$('periodic'))return;
- const button=document.createElement('button');button.type='button';button.dataset.page='periodic';button.textContent='Periyodik Tablo';button.title='118 element · Üzerine gelince bilgi';
+ const button=document.createElement('button');button.type='button';button.dataset.page='periodic';button.textContent='Periyodik Tablo';button.title='118 element ve soru bankası';
  // Nav is sometimes rebuilt by another module, therefore also add to the sidebar when it exists.
  const model=nav.querySelector('[data-page="models"]');if(model)model.after(button);else nav.append(button);
  button.addEventListener('click',()=>window.go?.('periodic'));
  const page=document.createElement('section');page.id='periodic';page.className='page';
- page.innerHTML=`<section class="kv50-periodic-hero"><div class="eyebrow">KİMYAVERSE · 118 ELEMENT</div><h1>Periyodik Tablo</h1><p>Bir elementin üzerine gel: atom numarası, kütlesi, sınıfı, grubu, periyodu ve kısa bilgisi görünsün. Bilgi kartı üzerine gelmediğinde kaybolur.</p></section><div class="kv50-pt-legend" id="kv50Legend"></div><div class="kv50-pt-filter"><input id="kv50Search" type="search" placeholder="Element veya simge ara · Fe, Oksijen…" aria-label="Element ara"></div><div class="kv50-pt-scroll"><div class="kv50-pt-grid" id="kv50ElementGrid"></div></div><p class="kv50-periodic-tip">Bilgisayarda: fareyi üzerine getir. Telefonda: elemente kısa dokun. Klavyede: Tab ile elementleri seç.</p>`;
+ page.innerHTML=`<section class="kv50-periodic-hero"><div class="eyebrow">KİMYAVERSE · 118 ELEMENT</div><h1>Periyodik Tablo</h1><p>Elementleri, aileleri ve periyodik eğilimleri tek yerden incele.</p></section><div class="kv83-periodic-table" id="kv83PeriodicTable"><div class="kv83-table-tools"><div class="kv50-pt-filter"><input id="kv50Search" type="search" placeholder="Element veya simge ara · Fe, Oksijen…" aria-label="Element veya simge ara"></div><details class="kv83-table-legend"><summary>Renk anahtarı</summary><div class="kv50-pt-legend" id="kv50Legend"></div></details></div><div class="kv50-pt-scroll" tabindex="0" role="region" aria-label="118 element; yana kaydırılabilir"><div class="kv50-pt-grid" id="kv50ElementGrid"></div></div><p class="kv50-periodic-tip">Bilgi için elemente dokun, üzerine gel veya klavyeyle seç.</p></div>`;
  // Keep the shared account/settings/credits footer beneath the periodic table.
  const footer=main.querySelector('footer.footer');
  if(footer)main.insertBefore(page,footer);else main.append(page);
@@ -91,8 +92,8 @@ function render(){const nav=document.querySelector('nav.mainnav');const main=doc
  grid.append(cell)}
  const legend=$('kv50Legend');for(const [cat,color] of Object.entries(COLORS)){const example=DATA.find(x=>x.cat===cat);const v=document.createElement('span');v.style.setProperty('--kv50-color',color);v.innerHTML=`<b></b>${escape(example.category)}`;legend.append(v)}
  $('kv50Search').addEventListener('input',e=>{const q=e.target.value.trim();grid.querySelectorAll('.kv50-element').forEach(el=>{el.style.opacity=!q||el.dataset.search.includes(q.toLocaleLowerCase('tr'))||el.dataset.symbol.startsWith(q.toLowerCase())?'1':'.14'})});
- mountAcademy(page,grid);
- const orig=window.go;if(typeof orig==='function'){window.go=function(id){if(id!=='periodic')hide();orig(id)};}
+ const table=$('kv83PeriodicTable');mountAcademy(page,grid,table);
+ const orig=window.go;if(typeof orig==='function'){window.go=function(id){if(id!=='periodic'){hide();const d=document.querySelector('.kv83-table-dialog[open]');if(d)d.close()}return orig(id)};}
  const sideMenu=document.querySelector('.kv23-side-menu,.kv23-sidebar');if(sideMenu){/* side menu entries are handled by the existing navigation */}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render,{once:true});else render();
